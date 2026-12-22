@@ -6,6 +6,8 @@ const send = (path, method, body = {}) =>
 
 const run = p => p.catch(e => alert(e.message));
 
+// ===== FILTRES =====
+
 $('#catalog').insertAdjacentHTML(
   'beforebegin',
   `<div class="tabs" style="flex-wrap:wrap">
@@ -21,76 +23,67 @@ $('#catalog').insertAdjacentHTML(
   </div>`
 );
 
-// ===== CATALOGUE AUTOMATIQUE SPELBOX =====
+// ===== CATALOGUE RESPONSIVE =====
 
 load = async function (reset) {
   if (reset) page = 1;
 
   try {
-    // Accueil : affichage automatique par catégories
-    if (!query && !kind && !genre && !year && page === 1) {
-      const categories = [
-        { kind: 'anime', title: 'Animes à découvrir' },
-        { kind: 'film', title: 'Films' },
-        { kind: 'serie', title: 'Séries' },
-        { kind: 'documentaire', title: 'Documentaires' }
-      ];
-
-      $('#catalog').innerHTML = '';
-      $('#resultCount').textContent = 'Découvre notre catalogue';
-      $('#moreBtn').classList.add('hidden');
-
-      const results = await Promise.all(
-        categories.map(async category => {
-          const items = await api(
-            '/api/anime?' +
-            new URLSearchParams({
-              q: '',
-              page: 1,
-              kind: category.kind
-            })
-          );
-
-          return { ...category, items };
-        })
-      );
-
-      $('#catalog').innerHTML = results
-        .filter(section => section.items.length)
-        .map(section => `
-          <section class="shelf">
-            <h2 class="shelf-title">${section.title}</h2>
-            <div class="shelf-track">
-              ${section.items.slice(0, 12).map(tile).join('')}
-            </div>
-          </section>
-        `).join('') || '<div class="empty">Aucun titre disponible.</div>';
-
-      return;
-    }
-
-    // Recherche et filtres : grille classique
     const items = await api(
       '/api/anime?' +
-      new URLSearchParams({ q: query, page, kind, genre, year })
+      new URLSearchParams({
+        q: query,
+        page,
+        kind,
+        genre,
+        year
+      })
     );
 
     if (reset) $('#catalog').innerHTML = '';
 
-    $('#catalog').insertAdjacentHTML(
-      'beforeend',
-      items.map(tile).join('') ||
-      (page === 1 ? '<div class="empty">Aucun titre.</div>' : '')
-    );
+    if (!items.length && page === 1) {
+      $('#catalog').innerHTML =
+        '<div class="empty">Aucun titre disponible.</div>';
 
-    $('#resultCount').textContent = '';
-    $('#moreBtn').classList.toggle('hidden', items.length < 24);
+      $('#moreBtn').classList.add('hidden');
+      return;
+    }
+
+    // Accueil : rangée horizontale
+    if (!query && !kind && !genre && !year && page === 1) {
+      $('#catalog').innerHTML = `
+        <section class="shelf">
+          <h2 class="shelf-title">À découvrir</h2>
+          <div class="shelf-track">
+            ${items.slice(0, 12).map(tile).join('')}
+          </div>
+        </section>
+      `;
+    } else {
+      // Recherche et filtres : grille classique
+      $('#catalog').insertAdjacentHTML(
+        'beforeend',
+        items.map(tile).join('')
+      );
+    }
+
+    $('#resultCount').textContent =
+      items.length + ' titres chargés';
+
+    $('#moreBtn').classList.toggle(
+      'hidden',
+      items.length < 24 ||
+      (!query && !kind && !genre && !year)
+    );
 
   } catch (e) {
     $('#catalog').innerHTML =
       `<div class="empty">${esc(e.message)}</div>`;
   }
 };
+
+// ===== ÉVÉNEMENTS DES FILTRES =====
 
 $('#fKind').onchange = e => {
   kind = e.target.value;
@@ -106,6 +99,8 @@ $('#fYear').onchange = e => {
   year = e.target.value;
   load(true);
 };
+
+// ===== FAVORIS ET HISTORIQUE =====
 
 document.querySelectorAll('[data-go]').forEach(l =>
   l.onclick = () => run((async () => {
@@ -123,6 +118,8 @@ document.querySelectorAll('[data-go]').forEach(l =>
   })())
 );
 
+// ===== FERMETURE DES FICHES =====
+
 function closeDetail() {
   hls?.destroy();
   hls = null;
@@ -133,6 +130,8 @@ function closeDetail() {
 $('#detailModal').onclick = e => {
   if (e.target.id === 'detailModal') closeDetail();
 };
+
+// ===== FICHES DES CONTENUS =====
 
 $('#catalog').onclick = e => {
   const c = e.target.closest('[data-id]');
@@ -173,6 +172,7 @@ $('#catalog').onclick = e => {
 
     document.querySelectorAll('[data-v]').forEach(b => {
       const v = videos[b.dataset.v];
+
       if (v.episode) {
         b.textContent =
           `▶ S${v.season || 1}E${v.episode} ${v.label}`;
@@ -217,6 +217,8 @@ $('#catalog').onclick = e => {
     );
   })());
 };
+
+// ===== LECTEUR VIDÉO =====
 
 async function play(v) {
   const el = $('#player');
@@ -267,7 +269,7 @@ async function play(v) {
   el.play().catch(() => {});
 }
 
-// ===== PROFIL ET ADMINISTRATION =====
+// ===== ACTUALISATION DU PROFIL =====
 
 const baseRefresh = refreshMe;
 
@@ -298,6 +300,8 @@ refreshMe = async function () {
     $('#profileBtn').onclick = profile;
   }
 };
+
+// ===== ADMINISTRATION =====
 
 const baseAdmin = renderAdmin;
 
@@ -578,7 +582,7 @@ renderAdmin = async function () {
   };
 };
 
-// ===== ANNONCE DU SITE =====
+// ===== ANNONCE =====
 
 api('/api/settings').then(s => {
   if (s.announcement) {
