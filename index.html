@@ -1,914 +1,118 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080910">
-<meta name="description" content="SpelBox, votre univers de divertissement.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101116">
+<meta name="description" content="SpelBox, découvrez vos animes, films et séries.">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>SpelBox | Streaming</title>
-
+<title>SpelBox | Accueil</title>
 <style>
-:root {
-  --bg:#080910;
-  --surface:#11131d;
-  --surface2:#1a1d2a;
-  --text:#f8f8fc;
-  --muted:#9699ad;
-  --purple:#9061ff;
-  --purple2:#7044d5;
-  --border:rgba(255,255,255,.09);
-}
-
-* {
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
-html {
-  scroll-behavior:smooth;
-  scroll-padding-top:90px;
-}
-
-body {
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,system-ui,Arial,sans-serif;
-  overflow-x:hidden;
-}
-
-button,input,select,textarea {font:inherit}
-button {cursor:pointer}
-a {color:inherit;text-decoration:none}
-.hidden {display:none!important}
-
-.wrap {
-  width:min(1450px,94%);
-  margin:auto;
-}
-
-/* HEADER */
-
-.top {
-  position:sticky;
-  top:0;
-  z-index:50;
-  background:rgba(8,9,16,.94);
-  backdrop-filter:blur(20px);
-  border-bottom:1px solid var(--border);
-}
-
-.nav {
-  max-width:1450px;
-  min-height:75px;
-  margin:auto;
-  padding:0 3%;
-  display:flex;
-  align-items:center;
-  gap:30px;
-}
-
-.logo {
-  font-size:29px;
-  font-weight:950;
-  letter-spacing:-1.8px;
-}
-
-.logo span {color:var(--purple)}
-
-.links {
-  display:flex;
-  align-items:center;
-  gap:25px;
-}
-
-.links a {
-  color:#b8b8c8;
-  font-size:14px;
-  transition:.2s;
-}
-
-.links a:hover {color:white}
-
-.spacer {flex:1}
-
-.search {
-  width:230px;
-  height:42px;
-  padding:0 15px;
-  background:#171925;
-  border:1px solid var(--border);
-  border-radius:10px;
-  color:white;
-  outline:none;
-}
-
-.search:focus {border-color:var(--purple)}
-
-#accountBtn {
-  padding:11px 17px;
-  background:var(--purple);
-  border:0;
-  border-radius:9px;
-  color:white;
-  font-weight:750;
-}
-
-/* HERO */
-
-.hero {
-  min-height:530px;
-  position:relative;
-  display:flex;
-  align-items:center;
-  overflow:hidden;
-  background:
-    linear-gradient(90deg,#080910 0%,rgba(8,9,16,.94) 26%,rgba(8,9,16,.55) 62%,rgba(8,9,16,.15) 100%),
-    linear-gradient(0deg,#080910 0%,transparent 50%),
-    radial-gradient(ellipse at 75% 30%,#59358d 0%,#18213a 38%,#10121e 75%);
-}
-
-.hero::after {
-  content:"";
-  position:absolute;
-  width:450px;
-  height:450px;
-  right:10%;
-  top:-100px;
-  border-radius:50%;
-  background:#9560ff30;
-  filter:blur(90px);
-}
-
-.hero-content {
-  width:min(1450px,94%);
-  margin:auto;
-  position:relative;
-  z-index:2;
-  padding:65px 0;
-}
-
-.hero-tag {
-  display:inline-block;
-  padding:7px 13px;
-  border:1px solid #a782ff75;
-  background:#8653e92c;
-  border-radius:30px;
-  color:#d2c1ff;
-  font-size:11px;
-  font-weight:850;
-  letter-spacing:2px;
-  margin-bottom:22px;
-}
-
-.hero h1 {
-  max-width:700px;
-  font-size:clamp(42px,6vw,76px);
-  line-height:1.02;
-  letter-spacing:-3px;
-  margin-bottom:20px;
-}
-
-.hero p {
-  max-width:530px;
-  color:#c1c2d0;
-  line-height:1.7;
-  font-size:16px;
-  margin-bottom:27px;
-}
-
-.hero-actions {
-  display:flex;
-  gap:12px;
-  flex-wrap:wrap;
-}
-
-.btn {
-  min-height:45px;
-  padding:0 20px;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  border:0;
-  border-radius:9px;
-  font-weight:800;
-}
-
-.btn-primary {
-  color:white;
-  background:var(--purple);
-}
-
-.btn-primary:hover {background:var(--purple2)}
-
-.btn-secondary {
-  color:white;
-  background:#ffffff19;
-  border:1px solid #ffffff25;
-}
-
-/* CATALOGUE */
-
-.content {
-  padding-top:28px;
-  padding-bottom:80px;
-}
-
-.section-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin:28px 0 17px;
-}
-
-.section-head h2 {
-  font-size:23px;
-  letter-spacing:-.5px;
-}
-
-.section-head p {
-  margin-top:4px;
-  color:var(--muted);
-  font-size:12px;
-}
-
-.tabs {
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  margin:18px 0;
-}
-
-.field {
-  min-width:130px;
-  padding:11px 13px;
-  color:white;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:9px;
-  outline:none;
-}
-
-/* RANGÉES */
-
-.catalog-stack {
-  display:flex;
-  flex-direction:column;
-  gap:30px;
-}
-
-.shelf {
-  min-width:0;
-}
-
-.shelf-title {
-  margin-bottom:14px;
-  font-size:21px;
-  font-weight:850;
-}
-
-.shelf-track {
-  display:flex;
-  gap:15px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  padding:4px 2px 17px;
-  scroll-snap-type:x mandatory;
-  scrollbar-width:thin;
-  scrollbar-color:#48445e transparent;
-  -webkit-overflow-scrolling:touch;
-}
-
-.shelf-track .tile {
-  flex:0 0 165px;
-  scroll-snap-align:start;
-}
-
-/* AFFICHES */
-
-.tile {
-  min-width:0;
-  overflow:hidden;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  cursor:pointer;
-  transition:transform .22s,border-color .22s;
-}
-
-.tile:hover {
-  transform:translateY(-5px);
-  border-color:#9365ff;
-}
-
-.poster {
-  width:100%;
-  aspect-ratio:2/3;
-  display:block;
-  object-fit:cover;
-  background:linear-gradient(145deg,#282b45,#131522);
-}
-
-.tile-info {padding:11px}
-
-.tile-title {
-  font-size:14px;
-  font-weight:800;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-
-.tile-meta {
-  color:var(--muted);
-  font-size:12px;
-  margin-top:5px;
-}
-
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
-  gap:18px 14px;
-}
-
-.empty {
-  width:100%;
-  padding:35px 18px;
-  text-align:center;
-  color:var(--muted);
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:13px;
-}
-
-/* INFORMATIONS */
-
-.infos {
-  padding:45px 0 65px;
-  border-top:1px solid var(--border);
-  color:var(--muted);
-  line-height:1.8;
-}
-
-.infos h2 {
-  color:white;
-  margin-bottom:12px;
-}
-
-/* MODALES */
-
-.modal {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:100;
-  align-items:center;
-  justify-content:center;
-  padding:15px;
-  background:#000c;
-  backdrop-filter:blur(8px);
-}
-
-.modal.show {display:flex}
-
-.modal-box {
-  position:relative;
-  width:min(650px,100%);
-  max-height:92vh;
-  overflow:auto;
-  padding:25px;
-  background:#151522;
-  border:1px solid var(--border);
-  border-radius:17px;
-}
-
-.modal-box h2 {margin-bottom:18px}
-
-.close {
-  position:absolute;
-  top:12px;
-  right:15px;
-  color:white;
-  background:none;
-  border:0;
-  font-size:27px;
-}
-
-.form-group {margin:14px 0}
-
-.form-group label {
-  display:block;
-  margin-bottom:7px;
-  color:#c6c5d4;
-  font-size:13px;
-}
-
-.form-group input,
-.form-group textarea,
-.form-group select {
-  width:100%;
-  padding:12px;
-  color:white;
-  background:#202031;
-  border:1px solid var(--border);
-  border-radius:9px;
-  outline:none;
-}
-
-.error {
-  color:#ff818e;
-  font-size:13px;
-  margin:12px 0;
-}
-
-#detailContent {
-  line-height:1.65;
-}
-
-#detailContent video {
-  width:100%;
-  max-height:65vh;
-  background:black;
-  border-radius:10px;
-}
-
-/* ADMINISTRATION */
-
-#admin {
-  min-height:70vh;
-  padding-top:35px;
-  padding-bottom:80px;
-}
-
-#adminContent {margin-top:20px}
-
-/* FOOTER */
-
-.footer {
-  padding:25px 15px;
-  border-top:1px solid var(--border);
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-}
-
-/* MOBILE */
-
-.bottom-nav {display:none}
-
-@media(min-width:1100px) {
-  .shelf-track .tile {flex-basis:180px}
-  .hero {min-height:570px}
-}
-
-@media(max-width:760px) {
-  body {padding-bottom:70px}
-
-  .nav {
-    min-height:65px;
-    gap:10px;
-    padding:0 3%;
-  }
-
-  .logo {font-size:23px}
-
-  .links {display:none}
-
-  .search {
-    width:100%;
-    min-width:0;
-    max-width:180px;
-    height:38px;
-    font-size:12px;
-  }
-
-  #accountBtn {
-    padding:10px;
-    font-size:11px;
-  }
-
-  .hero {
-    min-height:420px;
-    background-position:65% center;
-  }
-
-  .hero-content {padding:50px 0}
-
-  .hero h1 {
-    font-size:clamp(37px,10vw,54px);
-    letter-spacing:-1.8px;
-  }
-
-  .hero p {font-size:14px}
-
-  .content {
-    padding-top:12px;
-    padding-bottom:50px;
-  }
-
-  .section-head {margin-top:24px}
-  .section-head h2 {font-size:20px}
-
-  .catalog-stack {gap:23px}
-
-  .shelf-title {font-size:19px}
-
-  .shelf-track {gap:11px}
-
-  .shelf-track .tile {
-    flex:0 0 128px;
-  }
-
-  .tile-info {padding:8px}
-  .tile-title {font-size:12px}
-  .tile-meta {font-size:10px}
-
-  .grid {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:11px 8px;
-  }
-
-  .bottom-nav {
-    position:fixed;
-    z-index:80;
-    left:0;
-    right:0;
-    bottom:0;
-    height:67px;
-    display:flex;
-    justify-content:space-around;
-    align-items:center;
-    padding-bottom:env(safe-area-inset-bottom);
-    background:#11121ef7;
-    backdrop-filter:blur(15px);
-    border-top:1px solid var(--border);
-  }
-
-  .bottom-nav a {
-    flex:1;
-    height:100%;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:4px;
-    color:#a8a8ba;
-    font-size:10px;
-  }
-
-  .bottom-nav a span:first-child {font-size:20px}
-  .bottom-nav a.active {color:#c3a9ff}
-
-  .modal-box {
-    padding:21px 16px;
-    max-height:88vh;
-  }
-}
-
-@media(max-width:390px) {
-  .shelf-track .tile {flex-basis:118px}
-  .grid {gap:9px 7px}
-  .hero {min-height:385px}
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    scroll-behavior:auto!important;
-    transition:none!important;
-  }
-}
+:root{--bg:#101116;--panel:#191a20;--panel2:#24252d;--text:#f7f7fa;--muted:#a0a1aa;--accent:#18d99a;--line:#ffffff12}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;overflow-x:hidden;padding-bottom:76px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.hidden{display:none!important}
+.wrap{width:min(1450px,96%);margin:auto}
+.top{position:sticky;top:0;z-index:50;background:#101116f5;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.nav{max-width:1450px;min-height:68px;margin:auto;padding:8px 2%;display:flex;align-items:center;gap:15px}
+.logo{font-size:26px;font-weight:950;letter-spacing:-1.5px;white-space:nowrap}.logo span{color:var(--accent)}
+.search-wrap{display:flex;align-items:center;gap:8px;flex:1;max-width:660px;margin-left:auto;background:#292a30;border-radius:9px;padding:0 12px;min-width:0}
+.search-icon{font-size:22px;color:#d4d5d9}.search{width:100%;min-width:0;height:43px;background:transparent;border:0;color:white;outline:none}.search::placeholder{color:#c1c1c7}
+.search-btn{height:42px;border:0;background:transparent;color:var(--accent);font-weight:800;padding:0 7px;white-space:nowrap}
+.account-btn{width:43px;height:43px;border:0;border-radius:50%;background:var(--accent);color:#07150f;font-size:21px;font-weight:900;flex:none}
+.links{display:flex;align-items:center;gap:23px;white-space:nowrap}.links a{font-weight:750;color:#bfc0c7}.links a.active,.links a:hover{color:white}
+.mobile-links{display:none}
+.hero{min-height:180px;margin:12px auto 0;width:min(1450px,96%);border-radius:13px;overflow:hidden;display:flex;align-items:end;padding:24px;background:linear-gradient(90deg,#101116 0%,#101116a8 45%,#10111620),radial-gradient(ellipse at 78% 35%,#1b876c,#223b42 38%,#171923 76%)}
+.hero-content{max-width:680px}.hero-tag{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:900}.hero h1{font-size:clamp(24px,4vw,42px);margin:8px 0}.hero p{color:#d0d0d6;font-size:13px;line-height:1.55;max-width:530px}
+.content{padding-top:12px;padding-bottom:42px}.shelf{margin:20px 0 26px;min-width:0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.section-head h2{font-size:21px;letter-spacing:-.4px}.see-all{color:var(--muted);font-size:13px;white-space:nowrap}
+.tabs{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;margin-bottom:5px;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar,.shelf-track::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid transparent;border-radius:22px;background:#22232a;color:#c9c9d0;padding:9px 15px;font-size:13px;font-weight:700;white-space:nowrap}.tab.active{background:#173d34;color:#eafff7;border-color:#1b8b68}
+.shelf-track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:3px 1px 12px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tile{position:relative;flex:0 0 148px;min-width:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:9px;cursor:pointer;scroll-snap-align:start;transition:transform .18s,border-color .18s}
+.tile:hover{transform:translateY(-3px);border-color:#26bd8e}
+.poster{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:linear-gradient(145deg,#30343b,#15171c)}
+.tile-info{padding:8px 9px 10px}.tile-title{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile-meta{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank{position:absolute;top:7px;left:7px;z-index:2;min-width:25px;height:25px;padding:0 6px;display:grid;place-items:center;border-radius:5px;background:#f02d8c;color:white;font-size:13px;font-weight:900}
+.lang{position:absolute;top:7px;right:6px;z-index:2;background:#17191bdc;color:white;padding:5px 7px;border-radius:4px;font-size:10px;font-weight:700}
+.category-track{display:flex;gap:12px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
+.category{flex:0 0 165px;min-height:82px;border:0;border-radius:9px;padding:17px;text-align:left;color:white;font-size:17px;font-weight:800;background:linear-gradient(120deg,#164e3d,#233d3b)}
+.category:nth-child(2){background:linear-gradient(120deg,#18365e,#284f70)}.category:nth-child(3){background:linear-gradient(120deg,#3c4d52,#64777b)}.category:nth-child(4){background:linear-gradient(120deg,#513b64,#79507b)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.empty{width:100%;padding:30px 16px;text-align:center;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.field{min-width:120px;padding:11px 13px;color:white;background:var(--panel);border:1px solid var(--line);border-radius:9px;outline:none}
+.btn{min-height:42px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;background:var(--accent);color:#07150f;font-weight:800}.btn.secondary{background:#30313a;color:white}.btn.ghost{background:#ffffff14;color:white}.btn.danger{background:#a72f40;color:white}
+#admin{min-height:70vh;padding-top:28px;padding-bottom:80px}#adminContent{margin-top:20px}.admin-panel{padding:17px;margin:13px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px}.admin-panel h3{margin-bottom:12px}.admin-panel .field,.admin-panel input,.admin-panel select{width:100%;margin:5px 0}.rowline{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.grow{flex:1;min-width:0}.muted,.tiny{color:var(--muted)}.tiny{font-size:12px}
+.infos{padding:30px 0 45px;border-top:1px solid var(--line);color:var(--muted);line-height:1.7}.infos h2{color:white;margin-bottom:8px}
+.footer{padding:22px 12px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:11px}
+.modal{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:14px;background:#000c;backdrop-filter:blur(8px)}.modal.show{display:flex}.modal-box{position:relative;width:min(650px,100%);max-height:90vh;overflow:auto;padding:24px;background:#191a22;border:1px solid var(--line);border-radius:15px}.modal-box h2{margin:4px 35px 15px 0}.close{position:absolute;top:10px;right:14px;color:white;background:none;border:0;font-size:28px}.form-group{margin:13px 0}.form-group label{display:block;margin-bottom:6px;color:#ccc;font-size:13px}.form-group input,.form-group textarea,.form-group select{width:100%;padding:12px;color:white;background:#292a32;border:1px solid var(--line);border-radius:8px}.error{color:#ff8994;font-size:13px;margin:10px 0}#detailContent{line-height:1.65}#detailContent video{width:100%;max-height:60vh;background:black;border-radius:9px}
+.bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;height:68px;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom);background:#191a20f5;backdrop-filter:blur(15px);border-top:1px solid var(--line)}
+.bottom-nav a{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#aaaeb8;font-size:10px}.bottom-nav a span:first-child{font-size:21px}.bottom-nav a.active{color:var(--accent)}
+@media(min-width:1000px){.tile{flex-basis:175px}.hero{min-height:220px}.content{padding-top:18px}}
+@media(max-width:760px){.nav{min-height:62px;gap:8px;padding:7px 3%}.logo{font-size:22px}.links{display:none}.search-wrap{max-width:none;margin-left:2px;gap:5px;padding:0 8px}.search{height:39px;font-size:12px}.search-btn{font-size:12px;padding:0 3px}.account-btn{width:40px;height:40px}.hero{min-height:145px;padding:18px}.hero p{font-size:12px}.content{padding-top:5px}.shelf{margin:18px 0 22px}.section-head h2{font-size:19px}.tab{padding:8px 13px}.tile{flex-basis:128px}.tile-title{font-size:12px}.tile-info{padding:7px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 7px}.grid .tile{width:100%;min-width:0}.grid .tile .lang{font-size:8px;padding:4px}.category{flex-basis:145px;min-height:75px;font-size:15px}.modal-box{padding:20px 15px}}
+@media(max-width:370px){.logo{font-size:19px}.search-icon{font-size:18px}.search-btn{font-size:10px}.tile{flex-basis:116px}.rank{min-width:21px;height:21px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-
 <header class="top">
   <nav class="nav">
     <a href="/" class="logo">Spel<span>Box</span></a>
-
     <div class="links">
-      <a href="#home">Accueil</a>
-      <a href="#catalogue">Catalogue</a>
-      <a href="#infos">À propos</a>
+      <a href="#home" class="active">Tendance</a><a href="#catalogue">MangoTV</a><a href="#animes">Anime</a><a href="#films">Film</a>
     </div>
-
-    <div class="spacer"></div>
-
-    <input id="search" class="search" type="search"
-      placeholder="Rechercher un titre...">
-
-    <button id="accountBtn">Connexion</button>
+    <div class="search-wrap"><span class="search-icon">⌕</span><input id="search" class="search" type="search" placeholder="Rechercher un titre..."><button id="searchBtn" class="search-btn">Recherche</button></div>
+    <button id="accountBtn" class="account-btn" aria-label="Compte">↑</button>
   </nav>
 </header>
-
-<section class="hero" id="home">
-  <div class="hero-content">
-    <span class="hero-tag">L'EXPÉRIENCE SPELBOX</span>
-    <h1>Un univers. Des histoires infinies.</h1>
-    <p>
-      Explorez votre prochain coup de cœur parmi les contenus
-      disponibles sur SpelBox.
-    </p>
-    <div class="hero-actions">
-      <a href="#catalogue" class="btn btn-primary">▶ Explorer</a>
-      <a href="#infos" class="btn btn-secondary">Découvrir SpelBox</a>
-    </div>
-  </div>
-</section>
-
+<section class="hero" id="home"><div class="hero-content"><span class="hero-tag">BIENVENUE SUR SPELBOX</span><h1>Vos prochaines histoires commencent ici.</h1><p>Explorez les animes, films et séries disponibles dans votre catalogue.</p></div></section>
 <main id="catalogue" class="wrap content">
-  <div class="section-head">
-    <div>
-      <h2>Explorer le catalogue</h2>
-      <p id="resultCount">Découvrez les contenus disponibles</p>
-    </div>
-  </div>
-
-  <div id="catalog" class="catalog-stack">
-    <div class="empty">Chargement du catalogue...</div>
-  </div>
-
-  <div style="text-align:center;margin-top:25px">
-    <button id="moreBtn" class="btn btn-secondary">Charger plus</button>
-  </div>
+  <div id="catalog" class="catalog-stack"><div class="empty">Chargement du catalogue...</div></div>
+  <section class="shelf" id="categories"><div class="section-head"><h2>Catégories</h2><a class="see-all" href="#catalogue">Explorer ›</a></div><div class="category-track">
+    <button class="category" data-kind="">Tous les titres</button><button class="category" data-genre="Hollywood">Hollywood</button><button class="category" data-genre="Action">Action</button><button class="category" data-genre="Animation">Animation</button><button class="category" data-genre="Aventure">Aventure</button>
+  </div></section>
+  <section class="shelf"><div class="section-head"><h2>Tout le catalogue</h2><span id="resultCount" class="see-all">Chargement...</span></div>
+    <div class="tabs" id="catalogTabs"><button class="tab active" data-kind="">Tout</button><button class="tab" data-kind="anime">Anime</button><button class="tab" data-kind="film">Films</button><button class="tab" data-kind="serie">Séries</button><button class="tab" data-kind="documentaire">Documentaires</button></div>
+    <div id="allResults" class="grid"></div>
+    <div style="text-align:center;margin-top:22px"><button id="moreBtn" class="btn secondary">Charger plus</button></div>
+  </section>
 </main>
-
-<main id="admin" class="wrap hidden">
-  <div class="section-head">
-    <h2>Administration SpelBox</h2>
-    <button id="backBtn" class="btn btn-secondary">← Retour</button>
-  </div>
-  <div id="adminContent"></div>
-</main>
-
-<section id="infos" class="infos">
-  <div class="wrap">
-    <h2>À propos de SpelBox</h2>
-    <p>
-      SpelBox propose une expérience de découverte et de lecture
-      adaptée aux téléphones, tablettes et ordinateurs.
-      Les vidéos proposées doivent provenir de sources autorisées.
-    </p>
-  </div>
-</section>
-
-<footer class="footer">
-  © 2026 SpelBox — Tous droits réservés.
-</footer>
-
+<main id="admin" class="wrap hidden"><div class="section-head"><h2>Administration SpelBox</h2><button id="backBtn" class="btn secondary">← Retour</button></div><div id="adminContent"></div></main>
+<section id="infos" class="infos"><div class="wrap"><h2>À propos de SpelBox</h2><p>SpelBox propose une expérience de découverte adaptée aux téléphones, tablettes et ordinateurs. Les vidéos proposées doivent provenir de sources autorisées.</p></div></section>
+<footer class="footer">© 2026 SpelBox — Catalogue de découverte.</footer>
 <nav class="bottom-nav">
-  <a href="#home" class="active">
-    <span>⌂</span><span>Accueil</span>
-  </a>
-  <a href="#catalogue">
-    <span>▦</span><span>Catalogue</span>
-  </a>
-  <a href="#catalogue" data-go="favorites">
-    <span>♡</span><span>Favoris</span>
-  </a>
-  <a href="#catalogue" data-go="history">
-    <span>◷</span><span>Historique</span>
-  </a>
+  <a href="#home" class="active"><span>⌂</span><span>Accueil</span></a>
+  <a href="#catalogue"><span>▣</span><span>Catalogue</span></a>
+  <a href="#catalogue" data-go="favorites"><span>♡</span><span>Favoris</span></a>
+  <a href="#catalogue" data-go="history"><span>◷</span><span>Historique</span></a>
 </nav>
-
-<div id="authModal" class="modal">
-  <div class="modal-box">
-    <button class="close" id="closeAuth">×</button>
-    <h2 id="authTitle">Connexion</h2>
-
-    <div class="tabs">
-      <button class="btn btn-secondary" data-mode="login">Connexion</button>
-      <button class="btn btn-secondary" data-mode="register">Inscription</button>
-    </div>
-
-    <form id="authForm">
-      <div class="form-group">
-        <label for="email">Adresse e-mail</label>
-        <input id="email" type="email" required autocomplete="email">
-      </div>
-
-      <div class="form-group">
-        <label for="password">Mot de passe</label>
-        <input id="password" type="password" required>
-      </div>
-
-      <p id="authError" class="error"></p>
-      <button class="btn btn-primary" type="submit">Continuer</button>
-    </form>
-  </div>
-</div>
-
-<div id="detailModal" class="modal">
-  <div class="modal-box">
-    <button class="close" id="closeDetail">×</button>
-    <div id="detailContent"></div>
-  </div>
-</div>
-
+<div id="authModal" class="modal"><div class="modal-box"><button class="close" id="closeAuth">×</button><h2 id="authTitle">Connexion</h2><div class="tabs"><button class="btn secondary" data-mode="login">Connexion</button><button class="btn secondary" data-mode="register">Inscription</button></div><form id="authForm"><div class="form-group"><label for="email">Adresse e-mail</label><input id="email" type="email" required autocomplete="email"></div><div class="form-group"><label for="password">Mot de passe</label><input id="password" type="password" required autocomplete="current-password"></div><p id="authError" class="error"></p><button class="btn" type="submit">Continuer</button></form></div></div>
+<div id="detailModal" class="modal"><div class="modal-box"><button class="close" id="closeDetail">×</button><div id="detailContent"></div></div></div>
 <script>
 const $ = selector => document.querySelector(selector);
-
-let page = 1;
-let query = '';
-let mode = 'login';
-let me = null;
-
-const api = async (path, options = {}) => {
-  const response = await fetch(path, {
-    credentials:'same-origin',
-    ...options,
-    headers:{
-      ...(options.body ? {'Content-Type':'application/json'} : {}),
-      ...(options.headers || {})
-    }
-  });
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(data.error || 'Une erreur est survenue.');
-  }
-
-  return data;
-};
-
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
-}[c]));
-
-const poster = url => url
-  ? `<img class="poster" loading="lazy" src="${esc(url)}" alt="">`
-  : '<div class="poster"></div>';
-
-const tile = item => `
-  <article class="tile" data-id="${esc(item.id)}">
-    ${poster(item.poster)}
-    <div class="tile-info">
-      <div class="tile-title">${esc(item.title)}</div>
-      <div class="tile-meta">${esc(item.type || '')} ${item.year || ''}</div>
-    </div>
-  </article>
-`;
-
-async function load(reset = false) {
-  if (reset) page = 1;
-
-  const items = await api(
-    `/api/anime?q=${encodeURIComponent(query)}&page=${page}`
-  );
-
-  if (reset) $('#catalog').innerHTML = '';
-
-  $('#catalog').className = query ? 'grid' : 'catalog-stack';
-
-  $('#catalog').insertAdjacentHTML(
-    'beforeend',
-    items.map(tile).join('')
-  );
-
-  $('#resultCount').textContent =
-    `${items.length} résultat(s)`;
-
-  $('#moreBtn').classList.toggle('hidden', items.length < 24);
-
-  if (!items.length && page === 1) {
-    $('#catalog').innerHTML =
-      '<div class="empty">Aucun contenu trouvé.</div>';
-  }
-}
-
-$('#search').addEventListener('input', event => {
-  query = event.target.value.trim();
-  clearTimeout(window.searchTimer);
-  window.searchTimer = setTimeout(() => {
-    load(true).catch(error => {
-      $('#catalog').innerHTML =
-        `<div class="empty">${esc(error.message)}</div>`;
-    });
-  }, 300);
-});
-
-$('#moreBtn').addEventListener('click', () => {
-  page++;
-  load().catch(error => alert(error.message));
-});
-
-function openAuth() {
-  $('#authModal').classList.add('show');
-}
-
-function closeAuth() {
-  $('#authModal').classList.remove('show');
-}
-
-$('#accountBtn').addEventListener('click', () => {
-  if (!me) openAuth();
-  else if (typeof profile === 'function') profile();
-});
-
-$('#closeAuth').addEventListener('click', closeAuth);
-
-$('#closeDetail').addEventListener('click', () => {
-  $('#detailModal').classList.remove('show');
-});
-
-$('#detailModal').addEventListener('click', event => {
-  if (event.target === $('#detailModal')) {
-    $('#detailModal').classList.remove('show');
-  }
-});
-
-document.querySelectorAll('[data-mode]').forEach(button => {
-  button.addEventListener('click', () => {
-    mode = button.dataset.mode;
-    $('#authTitle').textContent =
-      mode === 'register' ? 'Créer un compte' : 'Connexion';
-    $('#authError').textContent = '';
-  });
-});
-
-$('#authForm').addEventListener('submit', async event => {
-  event.preventDefault();
-
-  $('#authError').textContent = '';
-
-  try {
-    await api(mode === 'register' ? '/api/register' : '/api/login', {
-      method:'POST',
-      body:JSON.stringify({
-        email:$('#email').value,
-        password:$('#password').value
-      })
-    });
-
-    closeAuth();
-    await refreshMe();
-    await load(true);
-  } catch (error) {
-    $('#authError').textContent = error.message;
-  }
-});
-
-async function refreshMe() {
-  try {
-    me = await api('/api/me');
-    if (me.user) me = me.user;
-  } catch {
-    me = null;
-  }
-
-  $('#accountBtn').textContent =
-    me ? (me.email || 'Mon compte') : 'Connexion';
-}
-
-async function logout() {
-  await api('/api/logout', {method:'POST',body:'{}'});
-  me = null;
-  await refreshMe();
-  showHome();
-}
-
-function showHome() {
-  $('#home').classList.remove('hidden');
-  $('#catalogue').classList.remove('hidden');
-  $('#infos').classList.remove('hidden');
-  $('#admin').classList.add('hidden');
-}
-
-function showAdmin() {
-  $('#home').classList.add('hidden');
-  $('#catalogue').classList.add('hidden');
-  $('#infos').classList.add('hidden');
-  $('#admin').classList.remove('hidden');
-  renderAdmin();
-}
-
-function renderAdmin() {
-  $('#adminContent').innerHTML =
-    '<div class="empty">Chargement de l’administration...</div>';
-}
-
-$('#backBtn').addEventListener('click', showHome);
-
-async function closeDetail() {
-  $('#detailModal').classList.remove('show');
-}
-
-refreshMe()
-  .then(() => load(true))
-  .catch(error => {
-    $('#catalog').innerHTML =
-      `<div class="empty">${esc(error.message)}</div>`;
-  });
+let page=1,query='',mode='login',me=null;
+const api=async(path,options={})=>{const response=await fetch(path,{credentials:'same-origin',...options,headers:{...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Une erreur est survenue.');return data;};
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const poster=url=>url?`<img class="poster" loading="lazy" src="${esc(url)}" alt="">`:'<div class="poster"></div>';
+const tile=item=>`<article class="tile" data-id="${esc(item.id)}">${poster(item.poster)}<div class="tile-info"><div class="tile-title">${esc(item.title)}</div><div class="tile-meta">${esc(item.kind||item.type||'')} ${item.year||''}</div></div></article>`;
+async function load(){return [];}
+function openAuth(){$('#authModal').classList.add('show');}
+function closeAuth(){$('#authModal').classList.remove('show');}
+function closeDetail(){$('#detailModal').classList.remove('show');}
+function showHome(){$('#home').classList.remove('hidden');$('#catalogue').classList.remove('hidden');$('#infos').classList.remove('hidden');$('#admin').classList.add('hidden');}
+function showAdmin(){$('#home').classList.add('hidden');$('#catalogue').classList.add('hidden');$('#infos').classList.add('hidden');$('#admin').classList.remove('hidden');renderAdmin();}
+function renderAdmin(){$('#adminContent').innerHTML='<div class="empty">Chargement de l’administration...</div>';}
+async function refreshMe(){try{me=await api('/api/me');if(me.user)me=me.user;}catch{me=null;}$('#accountBtn').textContent=me?'↑':'↑';}
+async function logout(){await api('/api/logout',{method:'POST',body:'{}'});me=null;await refreshMe();showHome();load(true);}
+$('#accountBtn').addEventListener('click',()=>{if(!me)openAuth();else if(typeof profile==='function')profile();});
+$('#closeAuth').addEventListener('click',closeAuth);
+$('#closeDetail').addEventListener('click',closeDetail);
+$('#detailModal').addEventListener('click',e=>{if(e.target===$('#detailModal'))closeDetail();});
+$('#authModal').addEventListener('click',e=>{if(e.target===$('#authModal'))closeAuth();});
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;$('#authTitle').textContent=mode==='register'?'Créer un compte':'Connexion';$('#authError').textContent='';}));
+$('#authForm').addEventListener('submit',async e=>{e.preventDefault();$('#authError').textContent='';try{await api(mode==='register'?'/api/register':'/api/login',{method:'POST',body:JSON.stringify({email:$('#email').value,password:$('#password').value})});closeAuth();await refreshMe();await load(true);}catch(err){$('#authError').textContent=err.message;}});
+$('#backBtn').addEventListener('click',showHome);
 </script>
-
+<script src="/app.js"></script>
 </body>
 </html>
