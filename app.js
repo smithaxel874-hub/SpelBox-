@@ -9,6 +9,7 @@ const run=p=>p.catch(e=>alert(e.message));
 
 let currentItems=[];
 let currentView='home';
+let catalogRetry=0;
 
 // ===== CARTES DU CATALOGUE =====
 
@@ -410,6 +411,17 @@ async function load(reset=true){
     });
 
     const items=await api('/api/anime?'+params);
+
+    // La synchronisation distante démarre au lancement du serveur.
+    // On retente quelques fois si le premier chargement arrive trop tôt.
+    if(!items.length && reset && currentView==='home' && !query && !kind && !genre && !year && catalogRetry<8){
+      catalogRetry++;
+      $('#catalog').innerHTML='<div class="empty">Le catalogue se synchronise… Actualisation automatique.</div>';
+      clearTimeout(window.spelCatalogRetryTimer);
+      window.spelCatalogRetryTimer=setTimeout(()=>load(true),5000);
+      return;
+    }
+    if(items.length) catalogRetry=0;
 
     if(reset)currentItems=[];
 
@@ -1083,4 +1095,43 @@ renderAdmin=async function(){
     ({id,...d},m)=>
       m==='DELETE'&&!confirm('Supprimer ce titre ?')
         ?Promise.reject(Error('Annulé'))
-        :s
+        :send('/api/admin/anime/' + Number(id), m, d));
+
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>run(send('/api/owner/users/'+b.dataset.u,'PATCH',JSON.parse(b.dataset.b)).then(renderAdmin)));
+};
+
+refreshMe().then(()=>{load(true);if(location.pathname==='/admin')showAdmin();});
+
+async function comments(id) {
+  $('#comments')?.remove();
+  const list = await api('/api/comments/' + id);
+  $('#detailContent').insertAdjacentHTML('beforeend', `<div id="comments"><h3>Commentaires</h3>${list.map(c => `<div class="rowline"><span class="grow"><b>${esc(c.author)}</b> ${esc(c.body)}</span>${me && (c.mine || me.role !== 'USER') ? `<button class="btn ghost" data-del="${c.id}">✕</button>` : ''}</div>`).join('')}${me ? '<form id="say"><input class="field" name="body" maxlength="1000" placeholder="Votre commentaire" required><button class="btn">Publier</button></form>' : ''}</div>`);
+  if (me) $('#say').onsubmit = e => { e.preventDefault(); run(send('/api/comments/' + id, 'POST', { body: e.target.body.value }).then(() => comments(id))); };
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => run(send('/api/comments/' + b.dataset.del, 'DELETE').then(() => comments(id))));
+}
+function profile() {
+  $('#detailContent').innerHTML = `<button class="btn ghost" id="x">✕</button><h2>Mon profil</h2><p>${esc(me.email)}</p><form id="pw"><input class="field" type="password" name="current" placeholder="Mot de passe actuel" required><input class="field" type="password" name="password" placeholder="Nouveau mot de passe" minlength="10" required><button class="btn">Changer</button></form><p class="muted tiny">Mot de passe oublié : contactez le propriétaire du site.</p>`;
+  $('#detailModal').classList.add('show');
+  $('#x').onclick = closeDetail;
+  $('#pw').onsubmit = e => { e.preventDefault(); run(send('/api/password', 'POST', Object.fromEntries(new FormData(e.target))).then(() => { alert('Mot de passe changé'); closeDetail(); })); };
+}
+const adminMore = renderAdmin;
+renderAdmin = async function () {
+  await adminMore();
+  if (!me || me.role === 'USER') return;
+  const u = await api('/api/admin/usage'), s = await api('/api/settings'), owner = me.role === 'OWNER';
+  $('#adminContent').insertAdjacentHTML('afterbegin', `<div class="admin-panel"><h3>Statistiques</h3><p>Comptes ${u.comptes} · Favoris ${u.favoris} · Commentaires ${u.commentaires} · Lectures ${u.lectures}</p>${u.top.map(t => `<p class="tiny">${esc(t.title)} : ${t.n}</p>`).join('')}</div>${owner ? `<form class="admin-panel" id="set"><h3>Paramètres</h3><input class="field" name="announcement" placeholder="Annonce" value="${esc(s.announcement)}"><select class="field" name="registration"><option value="open">Inscriptions ouvertes</option><option value="closed" ${s.registration === 'closed' ? 'selected' : ''}>Inscriptions fermées</option></select><button class="btn">Enregistrer</button></form><form class="admin-panel" id="reset"><h3>Mot de passe oublié</h3><input class="field" name="id" type="number" placeholder="N° du compte (voir Utilisateurs)" required><button class="btn">Créer un mot de passe temporaire</button></form>` : ''}`);
+  if (!owner) return;
+  $('#set').onsubmit = e => { e.preventDefault(); run(send('/api/owner/settings', 'PUT', Object.fromEntries(new FormData(e.target))).then(() => alert('Enregistré'))); };
+  $('#reset').onsubmit = e => { e.preventDefault(); run(send(`/api/owner/users/${Number(new FormData(e.target).get('id'))}/reset`, 'POST').then(r => prompt('Mot de passe temporaire à transmettre :', r.password))); };
+};
+api('/api/settings').then(s => { if (s.announcement) $('#home').insertAdjacentHTML('afterbegin', `<div class="wrap" style="padding-top:14px"><div class="admin-panel">${esc(s.announcement)}</div></div>`); });
+$('#authForm').insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" id="forgot">Mot de passe oublié</button>');
+$('#forgot').onclick = () => run(send('/api/forgot', 'POST', { email: $('#email').value }).then(() => alert('Si ce compte existe, un e-mail a été envoyé.')));
+const token = location.hash.startsWith('#reset=') && location.hash.slice(7);
+if (token) {
+  history.replaceState(null, '', '/');
+  $('#detailContent').innerHTML = '<h2>Nouveau mot de passe</h2><form id="rs"><input class="field" type="password" name="password" minlength="10" required><button class="btn">Valider</button></form>';
+  $('#detailModal').classList.add('show');
+  $('#rs').onsubmit = e => { e.preventDefault(); run(send('/api/reset', 'POST', { token, password: e.target.password.value }).then(() => { closeDetail(); openAuth(); })); };
+}

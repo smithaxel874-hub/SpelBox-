@@ -1,0 +1,51 @@
+# SpelBox — site web + serveur + application Android
+
+## Prérequis
+- Node.js 22.13 ou plus récent (le projet utilise `node:sqlite`).
+- Pour l'APK : Java 17 et Gradle 8.9 ou plus récent.
+- Un hébergement Node.js avec stockage persistant pour `spelbox.db`.
+
+## Lancer en local
+À la racine du projet :
+```bash
+npm start
+```
+Puis ouvrir http://localhost:3000. Le serveur sert directement `index.html`, `app.js` et `manifest.webmanifest` depuis la racine du projet.
+
+## Catalogue
+Le serveur synchronise automatiquement les animés depuis AniList, Jikan et Kitsu. Les films, séries et documentaires sont ajoutés depuis TMDB si `TMDB_TOKEN` est configuré. La synchronisation démarre au lancement et se relance périodiquement. Le navigateur retente automatiquement le chargement initial pendant la synchronisation.
+
+## Créer le compte propriétaire
+À faire une seule fois, sur le serveur :
+```bash
+OWNER_EMAIL="ton-adresse@example.com" OWNER_PASSWORD="un-mot-de-passe-long-et-unique" npm run create-owner
+```
+Ne partage jamais ce mot de passe dans GitHub ou dans une conversation.
+
+## Variables d'environnement
+Voir `.env.example`. Les variables doivent être configurées dans l'environnement de l'hébergeur (le fichier n'est pas chargé automatiquement) :
+- `TMDB_TOKEN` : jeton de lecture v4 TMDB pour les films, séries et documentaires.
+- `MAL_CLIENT_ID` : optionnel, pour la source MyAnimeList.
+- `RESEND_API_KEY`, `MAIL_FROM`, `PUBLIC_URL` : envoi des e-mails de récupération.
+- `DB_PATH` : chemin vers la base SQLite persistante.
+- `TRUST_PROXY=1` uniquement si le serveur est derrière un proxy de confiance.
+
+## Déploiement
+Héberger sur un service compatible Node.js 22.13+. Commande de démarrage : `npm start`. Configurer `NODE_ENV=production`, `PORT` si nécessaire et `DB_PATH` vers un volume persistant. Activer HTTPS, puis créer le compte propriétaire.
+
+## Mettre à jour GitHub
+Envoyer le contenu de ce dossier à la racine du dépôt GitHub, puis valider les changements. Conserver notamment `android/`, `.github/`, `.env.example` et les fichiers de serveur. Ne jamais envoyer `.env`, la base SQLite, un mot de passe ou un fichier `.jks`.
+
+## APK Android
+1. Déployer le site en HTTPS.
+2. Dans GitHub : Settings → Secrets and variables → Actions → Variables, créer `SPELBOX_URL` avec l'adresse HTTPS du site.
+3. Dans Actions → CI → Run workflow, lancer la compilation.
+4. Télécharger l'artefact `spelbox-apk`.
+
+L'APK de test est non signé pour le Play Store. Pour signer une version de production, configurer les secrets `KEYSTORE_BASE64` et `KEYSTORE_PASSWORD` selon la procédure de signature Android.
+
+## Fonctionnalités
+Comptes, sessions et rôles ; favoris, historique et reprise ; filtres et pagination ; ajout, modification et suppression ; sources HLS/MP4 ; utilisateurs et journal ; synchronisation et détection de doublons ; recherche tolérante aux fautes ; saisons et épisodes ; changement et réinitialisation du mot de passe ; commentaires ; paramètres ; statistiques ; import progressif ; source MyAnimeList optionnelle.
+
+## Vérifications
+Les tests serveur se lancent avec `npm test`. Ils ne remplacent pas un test visuel sur téléphone, la vérification des clés API ou la compilation réelle de l'APK.
