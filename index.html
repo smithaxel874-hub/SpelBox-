@@ -75,6 +75,146 @@
     gap: 18px;
   }
 }
+
+/* ===== CORRECTION RESPONSIVE SPELBOX ===== */
+
+@media (max-width: 700px) {
+
+  /* Barre de navigation */
+  .nav {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .logo {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 23px;
+  }
+
+  .search {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .spacer {
+    display: none;
+  }
+
+  .nav #accountBtn {
+    grid-column: 3;
+    grid-row: 1;
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    gap: 22px;
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 8px 0 3px;
+    scrollbar-width: none;
+  }
+
+  .links::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Filtres */
+  #catalogue > .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  #catalogue > .tabs .field {
+    flex: 1 1 100px;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 14px;
+  }
+
+  /* Catalogue */
+  .wrap {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .shelf {
+    width: 100%;
+    overflow: hidden;
+    margin: 24px 0;
+  }
+
+  .shelf-title {
+    font-size: 19px;
+    margin-bottom: 12px;
+  }
+
+  .shelf-track {
+    grid-auto-columns: 112px;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .shelf-track .tile {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .shelf-track .poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+  }
+
+  /* Grille de recherche */
+  #catalog.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .hero {
+    margin: 12px;
+    padding: 24px 16px;
+    min-height: 210px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+}
+
+/* Tablettes */
+@media (min-width: 701px) and (max-width: 1024px) {
+  .wrap,
+  .nav,
+  .hero {
+    max-width: 100%;
+  }
+
+  .shelf-track {
+    grid-auto-columns: 155px;
+  }
+}
+
+/* Grands écrans */
+@media (min-width: 1025px) {
+  .shelf-track {
+    grid-auto-columns: 185px;
+  }
+}
+
 </style></head>
 <body>
 <header class="top"><nav class="nav"><a class="logo" href="/">spel<b>box</b></a><div class="links"><a href="#catalogue">Catalogue</a><a href="#catalogue" data-go="favorites">Favoris</a><a href="#catalogue" data-go="history">Historique</a><a href="#infos">À propos</a></div><div class="spacer"></div><input id="search" class="search" placeholder="Rechercher un titre…"><button class="btn" id="accountBtn">Connexion</button></nav></header>
