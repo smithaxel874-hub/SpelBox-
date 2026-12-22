@@ -214,7 +214,40 @@
     grid-auto-columns: 185px;
   }
 }
+/* CORRECTION DU CATALOGUE HORIZONTAL */
+#catalog:has(.shelf) {
+  display: block !important;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
 
+.shelf {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 35px 0;
+}
+
+.shelf-track {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 0 15px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shelf-track .tile {
+  flex: 0 0 210px;
+  width: 210px;
+  min-width: 210px;
+}
 </style></head>
 <body>
 <header class="top"><nav class="nav"><a class="logo" href="/">spel<b>box</b></a><div class="links"><a href="#catalogue">Catalogue</a><a href="#catalogue" data-go="favorites">Favoris</a><a href="#catalogue" data-go="history">Historique</a><a href="#infos">À propos</a></div><div class="spacer"></div><input id="search" class="search" placeholder="Rechercher un titre…"><button class="btn" id="accountBtn">Connexion</button></nav></header>
