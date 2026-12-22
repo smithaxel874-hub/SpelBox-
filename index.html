@@ -2,986 +2,913 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090912">
-  <meta name="description" content="SpelBox — Découvrez vos animés, films et séries préférés.">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <title>SpelBox — Streaming</title>
-
-  <style>
-    :root {
-      --bg: #090912;
-      --panel: #12121e;
-      --panel2: #191929;
-      --text: #f6f5ff;
-      --muted: #9998ad;
-      --accent: #8b5cf6;
-      --accent2: #6d42db;
-      --border: rgba(255,255,255,.09);
-      --radius: 16px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 85px;
-    }
-
-    body {
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Arial, Helvetica, sans-serif;
-      overflow-x: hidden;
-    }
-
-    button, input, select, textarea {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .wrap {
-      width: min(1400px, 94%);
-      margin: auto;
-    }
-
-    /* NAVIGATION */
-
-    .top {
-      height: 72px;
-      width: 100%;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(9,9,18,.92);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav {
-      height: 100%;
-      width: min(1400px, 94%);
-      margin: auto;
-      display: flex;
-      align-items: center;
-      gap: 30px;
-    }
-
-    .logo {
-      font-size: 27px;
-      font-weight: 900;
-      letter-spacing: -1.5px;
-      white-space: nowrap;
-    }
-
-    .logo span {
-      color: var(--accent);
-    }
-
-    .links {
-      display: flex;
-      align-items: center;
-      gap: 23px;
-    }
-
-    .links a {
-      color: #c4c2d4;
-      font-size: 14px;
-      transition: .2s;
-    }
-
-    .links a:hover {
-      color: white;
-    }
-
-    .spacer {
-      flex: 1;
-    }
-
-    .search {
-      width: 230px;
-      height: 40px;
-      padding: 0 14px;
-      color: white;
-      background: #171725;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      outline: none;
-    }
-
-    .search:focus {
-      border-color: var(--accent);
-    }
-
-    .account-btn {
-      height: 40px;
-      padding: 0 16px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--accent);
-      color: white;
-      font-weight: 700;
-    }
-
-    /* HERO */
-
-    .hero {
-      min-height: 470px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      background:
-        linear-gradient(90deg, #090912 0%, rgba(9,9,18,.93) 30%, rgba(9,9,18,.25) 100%),
-        linear-gradient(0deg, #090912 0%, transparent 50%),
-        url("https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=1800&q=85") center 35% / cover;
-    }
-
-    .hero-content {
-      width: min(1400px, 94%);
-      margin: auto;
-      padding: 65px 0;
-      position: relative;
-      z-index: 2;
-    }
-
-    .hero-tag {
-      display: inline-block;
-      padding: 7px 12px;
-      background: rgba(139,92,246,.2);
-      border: 1px solid rgba(139,92,246,.5);
-      border-radius: 30px;
-      color: #c8b4ff;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      margin-bottom: 20px;
-    }
-
-    .hero h1 {
-      max-width: 650px;
-      font-size: clamp(36px, 6vw, 68px);
-      line-height: 1.04;
-      letter-spacing: -2px;
-      margin-bottom: 18px;
-    }
-
-    .hero p {
-      max-width: 510px;
-      color: #c0bfd0;
-      font-size: 16px;
-      line-height: 1.7;
-      margin-bottom: 25px;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      min-height: 45px;
-      padding: 0 20px;
-      border: 0;
-      border-radius: 10px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: white;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent2);
-    }
-
-    .btn-secondary {
-      background: rgba(255,255,255,.12);
-      color: white;
-      border: 1px solid var(--border);
-    }
-
-    /* CONTENU */
-
-    main {
-      min-height: 60vh;
-    }
-
-    .content {
-      padding-top: 32px;
-      padding-bottom: 70px;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 30px 0 17px;
-    }
-
-    .section-head h2 {
-      font-size: 22px;
-      letter-spacing: -.5px;
-    }
-
-    .section-head p {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin: 20px 0;
-    }
-
-    .field {
-      min-width: 130px;
-      height: 40px;
-      padding: 0 12px;
-      color: white;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      outline: none;
-    }
-
-    .field option {
-      background: var(--panel);
-    }
-
-    /* GRILLE ET RANGÉES */
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-      gap: 20px 15px;
-    }
-
-    .shelf {
-      margin: 25px 0 35px;
-    }
-
-    .shelf-track {
-      display: flex;
-      gap: 15px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 3px 2px 15px;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: thin;
-      scrollbar-color: #48405e transparent;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .shelf-track > * {
-      flex: 0 0 160px;
-      min-width: 0;
-      scroll-snap-align: start;
-    }
-
-    .tile {
-      min-width: 0;
-      overflow: hidden;
-      cursor: pointer;
-      border-radius: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      transition: transform .2s, border-color .2s;
-    }
-
-    .tile:hover {
-      transform: translateY(-5px);
-      border-color: rgba(139,92,246,.7);
-    }
-
-    .poster {
-      width: 100%;
-      aspect-ratio: 2 / 3;
-      object-fit: cover;
-      display: block;
-      background: #202033;
-    }
-
-    .tile-info {
-      padding: 11px;
-    }
-
-    .tile h3 {
-      font-size: 14px;
-      line-height: 1.4;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .tile small {
-      display: block;
-      color: var(--muted);
-      margin-top: 6px;
-      font-size: 12px;
-    }
-
-    .empty {
-      padding: 35px 15px;
-      color: var(--muted);
-      text-align: center;
-      background: var(--panel);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-    }
-
-    /* INFORMATIONS */
-
-    .infos {
-      padding: 45px 0 90px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .infos h2 {
-      color: white;
-      margin-bottom: 12px;
-    }
-
-    /* MODALES */
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 15px;
-      background: rgba(0,0,0,.82);
-      backdrop-filter: blur(8px);
-      overflow-y: auto;
-    }
-
-    .modal-box {
-      width: min(600px, 100%);
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 25px;
-      border-radius: 18px;
-      background: #141421;
-      border: 1px solid var(--border);
-      position: relative;
-    }
-
-    .modal-box h2 {
-      margin-bottom: 18px;
-    }
-
-    .close {
-      position: absolute;
-      top: 13px;
-      right: 15px;
-      border: 0;
-      background: transparent;
-      color: white;
-      font-size: 27px;
-    }
-
-    .form-group {
-      margin: 14px 0;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 7px;
-      color: #c9c7d8;
-      font-size: 13px;
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-      width: 100%;
-      min-height: 43px;
-      padding: 11px;
-      border-radius: 9px;
-      color: white;
-      background: #202031;
-      border: 1px solid var(--border);
-      outline: none;
-    }
-
-    .form-group textarea {
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    .error {
-      color: #ff7777;
-      font-size: 13px;
-      margin: 12px 0;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 15px;
-    }
-
-    #detailContent {
-      line-height: 1.6;
-    }
-
-    #detailContent img {
-      max-width: 100%;
-      border-radius: 12px;
-    }
-
-    #detailContent video {
-      width: 100%;
-      max-height: 65vh;
-      background: black;
-      border-radius: 12px;
-    }
-
-    /* ADMINISTRATION */
-
-    #admin {
-      padding-top: 35px;
-      padding-bottom: 80px;
-    }
-
-    #adminContent {
-      margin-top: 20px;
-    }
-
-    #adminContent input,
-    #adminContent textarea,
-    #adminContent select {
-      max-width: 100%;
-    }
-
-    /* NAVIGATION MOBILE */
-
-    .bottom-nav {
-      display: none;
-    }
-
-    /* RESPONSIVE */
-
-    @media (min-width: 1100px) {
-      .shelf-track > * {
-        flex-basis: 175px;
-      }
-
-      .hero {
-        min-height: 540px;
-      }
-    }
-
-    @media (max-width: 760px) {
-      .top {
-        height: 62px;
-      }
-
-      .nav {
-        gap: 12px;
-      }
-
-      .logo {
-        font-size: 23px;
-      }
-
-      .links {
-        display: none;
-      }
-
-      .search {
-        width: 100%;
-        max-width: 190px;
-        height: 37px;
-        font-size: 13px;
-      }
-
-      .account-btn {
-        padding: 0 11px;
-        height: 37px;
-        font-size: 12px;
-      }
-
-      .hero {
-        min-height: 410px;
-        background-position: 58% center;
-      }
-
-      .hero-content {
-        padding: 55px 0 65px;
-      }
-
-      .hero h1 {
-        max-width: 440px;
-        font-size: clamp(34px, 9vw, 52px);
-      }
-
-      .hero p {
-        max-width: 390px;
-        font-size: 14px;
-      }
-
-      .content {
-        padding-top: 12px;
-        padding-bottom: 95px;
-      }
-
-      .section-head {
-        margin-top: 25px;
-      }
-
-      .section-head h2 {
-        font-size: 19px;
-      }
-
-      .shelf-track {
-        gap: 12px;
-      }
-
-      .shelf-track > * {
-        flex-basis: 132px;
-      }
-
-      .grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px 9px;
-      }
-
-      .tile-info {
-        padding: 8px;
-      }
-
-      .tile h3 {
-        font-size: 12px;
-      }
-
-      .tile small {
-        font-size: 10px;
-      }
-
-      .bottom-nav {
-        position: fixed;
-        z-index: 60;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 65px;
-        display: flex;
-        align-items: center;
-        justify-content: space-around;
-        padding-bottom: env(safe-area-inset-bottom);
-        background: rgba(15,15,27,.97);
-        backdrop-filter: blur(14px);
-        border-top: 1px solid var(--border);
-      }
-
-      .bottom-nav a {
-        flex: 1;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        color: #aaa8bd;
-        font-size: 10px;
-      }
-
-      .bottom-nav a span:first-child {
-        font-size: 19px;
-      }
-
-      .bottom-nav a.active {
-        color: #b99aff;
-      }
-
-      .infos {
-        padding-bottom: 100px;
-      }
-
-      .modal-box {
-        padding: 22px 17px;
-      }
-    }
-
-    @media (max-width: 390px) {
-      .wrap, .nav, .hero-content {
-        width: 93%;
-      }
-
-      .search {
-        max-width: 135px;
-      }
-
-      .grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 9px 7px;
-      }
-
-      .shelf-track > * {
-        flex-basis: 120px;
-      }
-
-      .hero {
-        min-height: 380px;
-      }
-
-      .hero h1 {
-        font-size: 34px;
-      }
-    }
-
-    @media (min-width: 761px) and (max-width: 1050px) {
-      .grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .shelf-track > * {
-        flex-basis: 150px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080910">
+<meta name="description" content="SpelBox, votre univers de divertissement.">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>SpelBox | Streaming</title>
+
+<style>
+:root {
+  --bg:#080910;
+  --surface:#11131d;
+  --surface2:#1a1d2a;
+  --text:#f8f8fc;
+  --muted:#9699ad;
+  --purple:#9061ff;
+  --purple2:#7044d5;
+  --border:rgba(255,255,255,.09);
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:90px;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,Arial,sans-serif;
+  overflow-x:hidden;
+}
+
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+a {color:inherit;text-decoration:none}
+.hidden {display:none!important}
+
+.wrap {
+  width:min(1450px,94%);
+  margin:auto;
+}
+
+/* HEADER */
+
+.top {
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:rgba(8,9,16,.94);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+
+.nav {
+  max-width:1450px;
+  min-height:75px;
+  margin:auto;
+  padding:0 3%;
+  display:flex;
+  align-items:center;
+  gap:30px;
+}
+
+.logo {
+  font-size:29px;
+  font-weight:950;
+  letter-spacing:-1.8px;
+}
+
+.logo span {color:var(--purple)}
+
+.links {
+  display:flex;
+  align-items:center;
+  gap:25px;
+}
+
+.links a {
+  color:#b8b8c8;
+  font-size:14px;
+  transition:.2s;
+}
+
+.links a:hover {color:white}
+
+.spacer {flex:1}
+
+.search {
+  width:230px;
+  height:42px;
+  padding:0 15px;
+  background:#171925;
+  border:1px solid var(--border);
+  border-radius:10px;
+  color:white;
+  outline:none;
+}
+
+.search:focus {border-color:var(--purple)}
+
+#accountBtn {
+  padding:11px 17px;
+  background:var(--purple);
+  border:0;
+  border-radius:9px;
+  color:white;
+  font-weight:750;
+}
+
+/* HERO */
+
+.hero {
+  min-height:530px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  background:
+    linear-gradient(90deg,#080910 0%,rgba(8,9,16,.94) 26%,rgba(8,9,16,.55) 62%,rgba(8,9,16,.15) 100%),
+    linear-gradient(0deg,#080910 0%,transparent 50%),
+    radial-gradient(ellipse at 75% 30%,#59358d 0%,#18213a 38%,#10121e 75%);
+}
+
+.hero::after {
+  content:"";
+  position:absolute;
+  width:450px;
+  height:450px;
+  right:10%;
+  top:-100px;
+  border-radius:50%;
+  background:#9560ff30;
+  filter:blur(90px);
+}
+
+.hero-content {
+  width:min(1450px,94%);
+  margin:auto;
+  position:relative;
+  z-index:2;
+  padding:65px 0;
+}
+
+.hero-tag {
+  display:inline-block;
+  padding:7px 13px;
+  border:1px solid #a782ff75;
+  background:#8653e92c;
+  border-radius:30px;
+  color:#d2c1ff;
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:2px;
+  margin-bottom:22px;
+}
+
+.hero h1 {
+  max-width:700px;
+  font-size:clamp(42px,6vw,76px);
+  line-height:1.02;
+  letter-spacing:-3px;
+  margin-bottom:20px;
+}
+
+.hero p {
+  max-width:530px;
+  color:#c1c2d0;
+  line-height:1.7;
+  font-size:16px;
+  margin-bottom:27px;
+}
+
+.hero-actions {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.btn {
+  min-height:45px;
+  padding:0 20px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border:0;
+  border-radius:9px;
+  font-weight:800;
+}
+
+.btn-primary {
+  color:white;
+  background:var(--purple);
+}
+
+.btn-primary:hover {background:var(--purple2)}
+
+.btn-secondary {
+  color:white;
+  background:#ffffff19;
+  border:1px solid #ffffff25;
+}
+
+/* CATALOGUE */
+
+.content {
+  padding-top:28px;
+  padding-bottom:80px;
+}
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:28px 0 17px;
+}
+
+.section-head h2 {
+  font-size:23px;
+  letter-spacing:-.5px;
+}
+
+.section-head p {
+  margin-top:4px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.tabs {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:18px 0;
+}
+
+.field {
+  min-width:130px;
+  padding:11px 13px;
+  color:white;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;
+  outline:none;
+}
+
+/* RANGÉES */
+
+.catalog-stack {
+  display:flex;
+  flex-direction:column;
+  gap:30px;
+}
+
+.shelf {
+  min-width:0;
+}
+
+.shelf-title {
+  margin-bottom:14px;
+  font-size:21px;
+  font-weight:850;
+}
+
+.shelf-track {
+  display:flex;
+  gap:15px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:4px 2px 17px;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:thin;
+  scrollbar-color:#48445e transparent;
+  -webkit-overflow-scrolling:touch;
+}
+
+.shelf-track .tile {
+  flex:0 0 165px;
+  scroll-snap-align:start;
+}
+
+/* AFFICHES */
+
+.tile {
+  min-width:0;
+  overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform .22s,border-color .22s;
+}
+
+.tile:hover {
+  transform:translateY(-5px);
+  border-color:#9365ff;
+}
+
+.poster {
+  width:100%;
+  aspect-ratio:2/3;
+  display:block;
+  object-fit:cover;
+  background:linear-gradient(145deg,#282b45,#131522);
+}
+
+.tile-info {padding:11px}
+
+.tile-title {
+  font-size:14px;
+  font-weight:800;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.tile-meta {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:5px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:18px 14px;
+}
+
+.empty {
+  width:100%;
+  padding:35px 18px;
+  text-align:center;
+  color:var(--muted);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:13px;
+}
+
+/* INFORMATIONS */
+
+.infos {
+  padding:45px 0 65px;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  line-height:1.8;
+}
+
+.infos h2 {
+  color:white;
+  margin-bottom:12px;
+}
+
+/* MODALES */
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+  background:#000c;
+  backdrop-filter:blur(8px);
+}
+
+.modal.show {display:flex}
+
+.modal-box {
+  position:relative;
+  width:min(650px,100%);
+  max-height:92vh;
+  overflow:auto;
+  padding:25px;
+  background:#151522;
+  border:1px solid var(--border);
+  border-radius:17px;
+}
+
+.modal-box h2 {margin-bottom:18px}
+
+.close {
+  position:absolute;
+  top:12px;
+  right:15px;
+  color:white;
+  background:none;
+  border:0;
+  font-size:27px;
+}
+
+.form-group {margin:14px 0}
+
+.form-group label {
+  display:block;
+  margin-bottom:7px;
+  color:#c6c5d4;
+  font-size:13px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width:100%;
+  padding:12px;
+  color:white;
+  background:#202031;
+  border:1px solid var(--border);
+  border-radius:9px;
+  outline:none;
+}
+
+.error {
+  color:#ff818e;
+  font-size:13px;
+  margin:12px 0;
+}
+
+#detailContent {
+  line-height:1.65;
+}
+
+#detailContent video {
+  width:100%;
+  max-height:65vh;
+  background:black;
+  border-radius:10px;
+}
+
+/* ADMINISTRATION */
+
+#admin {
+  min-height:70vh;
+  padding-top:35px;
+  padding-bottom:80px;
+}
+
+#adminContent {margin-top:20px}
+
+/* FOOTER */
+
+.footer {
+  padding:25px 15px;
+  border-top:1px solid var(--border);
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* MOBILE */
+
+.bottom-nav {display:none}
+
+@media(min-width:1100px) {
+  .shelf-track .tile {flex-basis:180px}
+  .hero {min-height:570px}
+}
+
+@media(max-width:760px) {
+  body {padding-bottom:70px}
+
+  .nav {
+    min-height:65px;
+    gap:10px;
+    padding:0 3%;
+  }
+
+  .logo {font-size:23px}
+
+  .links {display:none}
+
+  .search {
+    width:100%;
+    min-width:0;
+    max-width:180px;
+    height:38px;
+    font-size:12px;
+  }
+
+  #accountBtn {
+    padding:10px;
+    font-size:11px;
+  }
+
+  .hero {
+    min-height:420px;
+    background-position:65% center;
+  }
+
+  .hero-content {padding:50px 0}
+
+  .hero h1 {
+    font-size:clamp(37px,10vw,54px);
+    letter-spacing:-1.8px;
+  }
+
+  .hero p {font-size:14px}
+
+  .content {
+    padding-top:12px;
+    padding-bottom:50px;
+  }
+
+  .section-head {margin-top:24px}
+  .section-head h2 {font-size:20px}
+
+  .catalog-stack {gap:23px}
+
+  .shelf-title {font-size:19px}
+
+  .shelf-track {gap:11px}
+
+  .shelf-track .tile {
+    flex:0 0 128px;
+  }
+
+  .tile-info {padding:8px}
+  .tile-title {font-size:12px}
+  .tile-meta {font-size:10px}
+
+  .grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:11px 8px;
+  }
+
+  .bottom-nav {
+    position:fixed;
+    z-index:80;
+    left:0;
+    right:0;
+    bottom:0;
+    height:67px;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    padding-bottom:env(safe-area-inset-bottom);
+    background:#11121ef7;
+    backdrop-filter:blur(15px);
+    border-top:1px solid var(--border);
+  }
+
+  .bottom-nav a {
+    flex:1;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    color:#a8a8ba;
+    font-size:10px;
+  }
+
+  .bottom-nav a span:first-child {font-size:20px}
+  .bottom-nav a.active {color:#c3a9ff}
+
+  .modal-box {
+    padding:21px 16px;
+    max-height:88vh;
+  }
+}
+
+@media(max-width:390px) {
+  .shelf-track .tile {flex-basis:118px}
+  .grid {gap:9px 7px}
+  .hero {min-height:385px}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    transition:none!important;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <!-- NAVIGATION PRINCIPALE -->
+<header class="top">
+  <nav class="nav">
+    <a href="/" class="logo">Spel<span>Box</span></a>
 
-  <header class="top">
-    <nav class="nav">
-      <a class="logo" href="/">Spel<span>Box</span></a>
-
-      <div class="links">
-        <a href="#home">Accueil</a>
-        <a href="#catalogue">Catalogue</a>
-        <a href="#infos">À propos</a>
-      </div>
-
-      <div class="spacer"></div>
-
-      <input
-        id="search"
-        class="search"
-        type="search"
-        placeholder="Rechercher..."
-        autocomplete="off"
-      >
-
-      <button id="accountBtn" class="account-btn">Connexion</button>
-    </nav>
-  </header>
-
-  <!-- ACCUEIL -->
-
-  <section class="hero" id="home">
-    <div class="hero-content">
-      <span class="hero-tag">BIENVENUE SUR SPELBOX</span>
-
-      <h1>Votre univers de divertissement.</h1>
-
-      <p>
-        Retrouvez vos animés, films et séries préférés
-        dans un espace conçu pour vous offrir une expérience
-        de navigation simple et agréable.
-      </p>
-
-      <div class="hero-actions">
-        <a href="#catalogue" class="btn btn-primary">▶ Explorer le catalogue</a>
-        <a href="#infos" class="btn btn-secondary">En savoir plus</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- CATALOGUE -->
-
-  <main id="catalogue" class="wrap content">
-    <div class="section-head">
-      <div>
-        <h2>Explorer le catalogue</h2>
-        <p id="resultCount">Découvrez les contenus disponibles</p>
-      </div>
+    <div class="links">
+      <a href="#home">Accueil</a>
+      <a href="#catalogue">Catalogue</a>
+      <a href="#infos">À propos</a>
     </div>
 
-    <div id="catalog" class="grid">
-      <div class="empty">Chargement du catalogue...</div>
-    </div>
+    <div class="spacer"></div>
 
-    <div style="text-align:center;margin-top:25px">
-      <button id="moreBtn" class="btn btn-secondary">Voir plus</button>
-    </div>
-  </main>
+    <input id="search" class="search" type="search"
+      placeholder="Rechercher un titre...">
 
-  <!-- ADMINISTRATION -->
-
-  <main id="admin" class="wrap hidden">
-    <div class="section-head">
-      <div>
-        <h2>Administration SpelBox</h2>
-        <p>Gestion de la plateforme</p>
-      </div>
-
-      <button id="backBtn" class="btn btn-secondary">← Retour</button>
-    </div>
-
-    <div id="adminContent"></div>
-  </main>
-
-  <!-- INFORMATIONS -->
-
-  <section id="infos" class="infos">
-    <div class="wrap">
-      <h2>À propos de SpelBox</h2>
-      <p>
-        SpelBox est une plateforme de découverte et de lecture
-        de contenus vidéo autorisés. Notre objectif est de proposer
-        une interface agréable, accessible sur téléphone, tablette
-        et ordinateur.
-      </p>
-      <p style="margin-top:15px">© 2026 SpelBox — Tous droits réservés.</p>
-    </div>
-  </section>
-
-  <!-- NAVIGATION MOBILE -->
-
-  <nav class="bottom-nav">
-    <a href="#home" class="active">
-      <span>⌂</span>
-      <span>Accueil</span>
-    </a>
-
-    <a href="#catalogue">
-      <span>▦</span>
-      <span>Catalogue</span>
-    </a>
-
-    <a href="#catalogue" data-go="favorites">
-      <span>♡</span>
-      <span>Favoris</span>
-    </a>
-
-    <a href="#catalogue" data-go="history">
-      <span>◷</span>
-      <span>Historique</span>
-    </a>
+    <button id="accountBtn">Connexion</button>
   </nav>
+</header>
 
-  <!-- CONNEXION / INSCRIPTION -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <span class="hero-tag">L'EXPÉRIENCE SPELBOX</span>
+    <h1>Un univers. Des histoires infinies.</h1>
+    <p>
+      Explorez votre prochain coup de cœur parmi les contenus
+      disponibles sur SpelBox.
+    </p>
+    <div class="hero-actions">
+      <a href="#catalogue" class="btn btn-primary">▶ Explorer</a>
+      <a href="#infos" class="btn btn-secondary">Découvrir SpelBox</a>
+    </div>
+  </div>
+</section>
 
-  <div id="authModal" class="modal hidden">
-    <div class="modal-box">
-      <button class="close" id="closeAuth">×</button>
+<main id="catalogue" class="wrap content">
+  <div class="section-head">
+    <div>
+      <h2>Explorer le catalogue</h2>
+      <p id="resultCount">Découvrez les contenus disponibles</p>
+    </div>
+  </div>
 
-      <h2 id="authTitle">Connexion</h2>
+  <div id="catalog" class="catalog-stack">
+    <div class="empty">Chargement du catalogue...</div>
+  </div>
 
-      <form id="authForm">
-        <div class="form-group">
-          <label for="email">Adresse e-mail</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="Votre adresse e-mail"
-            required
-          >
-        </div>
+  <div style="text-align:center;margin-top:25px">
+    <button id="moreBtn" class="btn btn-secondary">Charger plus</button>
+  </div>
+</main>
 
-        <div class="form-group">
-          <label for="password">Mot de passe</label>
-          <input
-            id="password"
-            type="password"
-            placeholder="Votre mot de passe"
-            required
-          >
-        </div>
+<main id="admin" class="wrap hidden">
+  <div class="section-head">
+    <h2>Administration SpelBox</h2>
+    <button id="backBtn" class="btn btn-secondary">← Retour</button>
+  </div>
+  <div id="adminContent"></div>
+</main>
 
-        <p id="authError" class="error"></p>
+<section id="infos" class="infos">
+  <div class="wrap">
+    <h2>À propos de SpelBox</h2>
+    <p>
+      SpelBox propose une expérience de découverte et de lecture
+      adaptée aux téléphones, tablettes et ordinateurs.
+      Les vidéos proposées doivent provenir de sources autorisées.
+    </p>
+  </div>
+</section>
 
-        <button class="btn btn-primary" type="submit" style="width:100%">
-          Continuer
-        </button>
-      </form>
+<footer class="footer">
+  © 2026 SpelBox — Tous droits réservés.
+</footer>
 
-      <div class="modal-actions">
-        <button class="btn btn-secondary" type="button" data-mode="login">
-          Connexion
-        </button>
+<nav class="bottom-nav">
+  <a href="#home" class="active">
+    <span>⌂</span><span>Accueil</span>
+  </a>
+  <a href="#catalogue">
+    <span>▦</span><span>Catalogue</span>
+  </a>
+  <a href="#catalogue" data-go="favorites">
+    <span>♡</span><span>Favoris</span>
+  </a>
+  <a href="#catalogue" data-go="history">
+    <span>◷</span><span>Historique</span>
+  </a>
+</nav>
 
-        <button class="btn btn-secondary" type="button" data-mode="register">
-          Inscription
-        </button>
+<div id="authModal" class="modal">
+  <div class="modal-box">
+    <button class="close" id="closeAuth">×</button>
+    <h2 id="authTitle">Connexion</h2>
+
+    <div class="tabs">
+      <button class="btn btn-secondary" data-mode="login">Connexion</button>
+      <button class="btn btn-secondary" data-mode="register">Inscription</button>
+    </div>
+
+    <form id="authForm">
+      <div class="form-group">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" type="email" required autocomplete="email">
       </div>
-    </div>
+
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password" required>
+      </div>
+
+      <p id="authError" class="error"></p>
+      <button class="btn btn-primary" type="submit">Continuer</button>
+    </form>
   </div>
+</div>
 
-  <!-- DÉTAILS D'UN CONTENU -->
-
-  <div id="detailModal" class="modal hidden">
-    <div class="modal-box" style="width:min(850px,100%)">
-      <button class="close" id="closeDetail">×</button>
-      <div id="detailContent"></div>
-    </div>
+<div id="detailModal" class="modal">
+  <div class="modal-box">
+    <button class="close" id="closeDetail">×</button>
+    <div id="detailContent"></div>
   </div>
+</div>
 
-  <script>
-    const $ = selector => document.querySelector(selector);
+<script>
+const $ = selector => document.querySelector(selector);
 
-    let page = 1;
-    let query = '';
-    let mode = 'login';
-    let me = null;
+let page = 1;
+let query = '';
+let mode = 'login';
+let me = null;
 
-    const api = async (path, options = {}) => {
-      const response = await fetch(path, {
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(options.headers || {})
-        },
-        ...options
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.error || data.message || 'Une erreur est survenue.');
-      }
-
-      return data;
-    };
-
-    const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    }[char]));
-
-    const poster = item =>
-      item.poster || item.image || item.cover || '';
-
-    const tile = item => {
-      const image = poster(item);
-
-      return `
-        <article class="tile" data-id="${esc(item.id)}">
-          <img
-            class="poster"
-            src="${esc(image)}"
-            alt="${esc(item.title || item.name || 'Affiche')}"
-            loading="lazy"
-            onerror="this.style.visibility='hidden'"
-          >
-          <div class="tile-info">
-            <h3>${esc(item.title || item.name || 'Sans titre')}</h3>
-            <small>${esc(item.year || item.kind || '')}</small>
-          </div>
-        </article>
-      `;
-    };
-
-    async function load(reset = false) {
-      if (reset) page = 1;
-
-      const params = new URLSearchParams({
-        q: query,
-        page: String(page)
-      });
-
-      const items = await api('/api/anime?' + params.toString());
-
-      const list = Array.isArray(items)
-        ? items
-        : (items.items || items.results || []);
-
-      if (reset) {
-        $('#catalog').innerHTML = '';
-      }
-
-      if (list.length) {
-        $('#catalog').insertAdjacentHTML(
-          'beforeend',
-          list.map(tile).join('')
-        );
-      } else if (reset) {
-        $('#catalog').innerHTML =
-          '<div class="empty">Aucun contenu trouvé.</div>';
-      }
-
-      $('#resultCount').textContent =
-        list.length + ' contenu(s) affiché(s)';
-
-      $('#moreBtn').classList.toggle('hidden', list.length === 0);
+const api = async (path, options = {}) => {
+  const response = await fetch(path, {
+    credentials:'same-origin',
+    ...options,
+    headers:{
+      ...(options.body ? {'Content-Type':'application/json'} : {}),
+      ...(options.headers || {})
     }
+  });
 
-    $('#search').addEventListener('input', event => {
-      query = event.target.value.trim();
-      load(true).catch(error => {
-        $('#catalog').innerHTML =
-          `<div class="empty">${esc(error.message)}</div>`;
-      });
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || 'Une erreur est survenue.');
+  }
+
+  return data;
+};
+
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+}[c]));
+
+const poster = url => url
+  ? `<img class="poster" loading="lazy" src="${esc(url)}" alt="">`
+  : '<div class="poster"></div>';
+
+const tile = item => `
+  <article class="tile" data-id="${esc(item.id)}">
+    ${poster(item.poster)}
+    <div class="tile-info">
+      <div class="tile-title">${esc(item.title)}</div>
+      <div class="tile-meta">${esc(item.type || '')} ${item.year || ''}</div>
+    </div>
+  </article>
+`;
+
+async function load(reset = false) {
+  if (reset) page = 1;
+
+  const items = await api(
+    `/api/anime?q=${encodeURIComponent(query)}&page=${page}`
+  );
+
+  if (reset) $('#catalog').innerHTML = '';
+
+  $('#catalog').className = query ? 'grid' : 'catalog-stack';
+
+  $('#catalog').insertAdjacentHTML(
+    'beforeend',
+    items.map(tile).join('')
+  );
+
+  $('#resultCount').textContent =
+    `${items.length} résultat(s)`;
+
+  $('#moreBtn').classList.toggle('hidden', items.length < 24);
+
+  if (!items.length && page === 1) {
+    $('#catalog').innerHTML =
+      '<div class="empty">Aucun contenu trouvé.</div>';
+  }
+}
+
+$('#search').addEventListener('input', event => {
+  query = event.target.value.trim();
+  clearTimeout(window.searchTimer);
+  window.searchTimer = setTimeout(() => {
+    load(true).catch(error => {
+      $('#catalog').innerHTML =
+        `<div class="empty">${esc(error.message)}</div>`;
+    });
+  }, 300);
+});
+
+$('#moreBtn').addEventListener('click', () => {
+  page++;
+  load().catch(error => alert(error.message));
+});
+
+function openAuth() {
+  $('#authModal').classList.add('show');
+}
+
+function closeAuth() {
+  $('#authModal').classList.remove('show');
+}
+
+$('#accountBtn').addEventListener('click', () => {
+  if (!me) openAuth();
+  else if (typeof profile === 'function') profile();
+});
+
+$('#closeAuth').addEventListener('click', closeAuth);
+
+$('#closeDetail').addEventListener('click', () => {
+  $('#detailModal').classList.remove('show');
+});
+
+$('#detailModal').addEventListener('click', event => {
+  if (event.target === $('#detailModal')) {
+    $('#detailModal').classList.remove('show');
+  }
+});
+
+document.querySelectorAll('[data-mode]').forEach(button => {
+  button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    $('#authTitle').textContent =
+      mode === 'register' ? 'Créer un compte' : 'Connexion';
+    $('#authError').textContent = '';
+  });
+});
+
+$('#authForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  $('#authError').textContent = '';
+
+  try {
+    await api(mode === 'register' ? '/api/register' : '/api/login', {
+      method:'POST',
+      body:JSON.stringify({
+        email:$('#email').value,
+        password:$('#password').value
+      })
     });
 
-    $('#moreBtn').addEventListener('click', () => {
-      page++;
-      load(false).catch(error => alert(error.message));
-    });
+    closeAuth();
+    await refreshMe();
+    await load(true);
+  } catch (error) {
+    $('#authError').textContent = error.message;
+  }
+});
 
-    $('#accountBtn').addEventListener('click', () => {
-      if (me) {
-        if (typeof showHome === 'function') showHome();
-        return;
-      }
+async function refreshMe() {
+  try {
+    me = await api('/api/me');
+    if (me.user) me = me.user;
+  } catch {
+    me = null;
+  }
 
-      $('#authModal').classList.remove('hidden');
-    });
+  $('#accountBtn').textContent =
+    me ? (me.email || 'Mon compte') : 'Connexion';
+}
 
-    $('#closeAuth').addEventListener('click', () => {
-      $('#authModal').classList.add('hidden');
-    });
+async function logout() {
+  await api('/api/logout', {method:'POST',body:'{}'});
+  me = null;
+  await refreshMe();
+  showHome();
+}
 
-    $('#closeDetail').addEventListener('click', () => {
-      $('#detailModal').classList.add('hidden');
-    });
+function showHome() {
+  $('#home').classList.remove('hidden');
+  $('#catalogue').classList.remove('hidden');
+  $('#infos').classList.remove('hidden');
+  $('#admin').classList.add('hidden');
+}
 
-    $('#detailModal').addEventListener('click', event => {
-      if (event.target === $('#detailModal')) {
-        $('#detailModal').classList.add('hidden');
-      }
-    });
+function showAdmin() {
+  $('#home').classList.add('hidden');
+  $('#catalogue').classList.add('hidden');
+  $('#infos').classList.add('hidden');
+  $('#admin').classList.remove('hidden');
+  renderAdmin();
+}
 
-    $('#authForm').addEventListener('submit', async event => {
-      event.preventDefaul
+function renderAdmin() {
+  $('#adminContent').innerHTML =
+    '<div class="empty">Chargement de l’administration...</div>';
+}
+
+$('#backBtn').addEventListener('click', showHome);
+
+async function closeDetail() {
+  $('#detailModal').classList.remove('show');
+}
+
+refreshMe()
+  .then(() => load(true))
+  .catch(error => {
+    $('#catalog').innerHTML =
+      `<div class="empty">${esc(error.message)}</div>`;
+  });
+</script>
+
+</body>
+</html>
