@@ -218,49 +218,85 @@ $('#catalog').onclick = e => {
   })());
 };
 
-// ===== LECTEUR VIDÉO =====
+// ===== LECTEUR VIDÉO AMÉLIORÉ =====
 
 async function play(v) {
   const el = $('#player');
-  let last = 0;
+
+  if (!el || !v || !v.url) {
+    alert('Source vidéo indisponible.');
+    return;
+  }
+
+  let lastSaved = -1;
 
   el.hidden = false;
   hls?.destroy();
   hls = null;
 
+  // Reprise automatique à la dernière position enregistrée
   el.onloadedmetadata = () => {
-    el.currentTime = v.seconds || 0;
+    const resume = Math.max(0, Number(v.seconds) || 0);
+
+    if (resume > 0 && resume < el.duration) {
+      el.currentTime = resume;
+    }
   };
 
-  el.ontimeupdate = () => {
-    if (Math.abs(el.currentTime - last) < 10) return;
+  // Enregistrement de la progression
+  const saveProgress = () => {
+    if (!Number.isFinite(el.currentTime)) return;
 
-    last = v.seconds = el.currentTime;
+    const seconds = Math.floor(el.currentTime);
+
+    if (seconds < 0 || Math.abs(seconds - lastSaved) < 10) {
+      return;
+    }
+
+    lastSaved = seconds;
+    v.seconds = seconds;
 
     send('/api/progress/' + v.id, 'PUT', {
-      seconds: last
+      seconds
     }).catch(() => {});
   };
 
+  el.ontimeupdate = saveProgress;
+  el.onpause = saveProgress;
+
+  el.onended = () => {
+    if (Number.isFinite(el.duration)) {
+      send('/api/progress/' + v.id, 'PUT', {
+        seconds: Math.floor(el.duration)
+      }).catch(() => {});
+    }
+  };
+
+  // Lecture HLS ou MP4
   if (v.url.split('?')[0].endsWith('.m3u8')) {
     if (!window.Hls) {
-      await new Promise((ok, ko) =>
-        document.head.append(
-          Object.assign(document.createElement('script'), {
-            src: 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js',
-            onload: ok,
-            onerror: ko
-          })
-        )
-      );
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+
+        script.src =
+          'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+
+        script.onload = resolve;
+        script.onerror = reject;
+
+        document.head.append(script);
+      });
     }
 
     if (Hls.isSupported()) {
       hls = new Hls();
       hls.loadSource(v.url);
       hls.attachMedia(el);
-    } else {
+    } else if (el.canPlayType('application/vnd.apple.mpegurl')) {
       el.src = v.url;
+    } else {
+      alert('La lecture HLS n’est pas prise en charge sur cet appareil.');
+      return;
     }
   } else {
     el.src = v.url;
