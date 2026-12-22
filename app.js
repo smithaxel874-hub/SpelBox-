@@ -1135,3 +1135,38 @@ if (token) {
   $('#detailModal').classList.add('show');
   $('#rs').onsubmit = e => { e.preventDefault(); run(send('/api/reset', 'POST', { token, password: e.target.password.value }).then(() => { closeDetail(); openAuth(); })); };
 }
+
+// ===== SPLASH SCREEN SPELBOX =====
+// Utilise le bloc #splash-screen déjà présent dans index.html.
+// Aucun second écran ni élément HTML n'est créé ici.
+(() => {
+  const splash = document.getElementById('splash-screen');
+  if (!splash || splash.dataset.spelboxController === '1') return;
+
+  splash.dataset.spelboxController = '1';
+  let finished = false;
+
+  const finishSplash = () => {
+    if (finished) return;
+    finished = true;
+    splash.classList.add('splash-hidden');
+    window.setTimeout(() => splash.remove(), 500);
+  };
+
+  // Respecte la préférence système de réduction des animations.
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    finishSplash();
+    return;
+  }
+
+  // Durée maximale du splash : 4 secondes.
+  const splashTimer = window.setTimeout(finishSplash, 4000);
+
+  // Ne bloque pas l'application si l'utilisateur change d'onglet.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      window.clearTimeout(splashTimer);
+      finishSplash();
+    }
+  }, { once: true });
+})();
