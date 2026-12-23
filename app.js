@@ -1,3 +1,4 @@
+JavaScript
 /* SpelBox — interface d'accueil, catalogue et fonctions utilisateur */
 
 let kind='',genre='',year='',hls;
@@ -501,7 +502,7 @@ function applyFilter(k='',g=''){
   });
 
 }
-
+JavaScript
 // ===== RECHERCHE =====
 
 $('#search').addEventListener('input',e=>{
@@ -785,8 +786,8 @@ document.addEventListener('click',e=>{
 
   })());
 
-});
-
+})
+JavaScript
 // ===== LECTEUR VIDÉO =====
 
 async function play(v){
@@ -1099,7 +1100,7 @@ renderAdmin=async function(){
 
   document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>run(send('/api/owner/users/'+b.dataset.u,'PATCH',JSON.parse(b.dataset.b)).then(renderAdmin)));
 };
-
+JavaScript
 refreshMe().then(()=>{load(true);if(location.pathname==='/admin')showAdmin();});
 
 async function comments(id) {
@@ -1109,26 +1110,39 @@ async function comments(id) {
   if (me) $('#say').onsubmit = e => { e.preventDefault(); run(send('/api/comments/' + id, 'POST', { body: e.target.body.value }).then(() => comments(id))); };
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => run(send('/api/comments/' + b.dataset.del, 'DELETE').then(() => comments(id))));
 }
+
 function profile() {
   $('#detailContent').innerHTML = `<button class="btn ghost" id="x">✕</button><h2>Mon profil</h2><p>${esc(me.email)}</p><form id="pw"><input class="field" type="password" name="current" placeholder="Mot de passe actuel" required><input class="field" type="password" name="password" placeholder="Nouveau mot de passe" minlength="10" required><button class="btn">Changer</button></form><p class="muted tiny">Mot de passe oublié : contactez le propriétaire du site.</p>`;
   $('#detailModal').classList.add('show');
   $('#x').onclick = closeDetail;
   $('#pw').onsubmit = e => { e.preventDefault(); run(send('/api/password', 'POST', Object.fromEntries(new FormData(e.target))).then(() => { alert('Mot de passe changé'); closeDetail(); })); };
 }
+
 const adminMore = renderAdmin;
+
 renderAdmin = async function () {
   await adminMore();
   if (!me || me.role === 'USER') return;
+
   const u = await api('/api/admin/usage'), s = await api('/api/settings'), owner = me.role === 'OWNER';
+
   $('#adminContent').insertAdjacentHTML('afterbegin', `<div class="admin-panel"><h3>Statistiques</h3><p>Comptes ${u.comptes} · Favoris ${u.favoris} · Commentaires ${u.commentaires} · Lectures ${u.lectures}</p>${u.top.map(t => `<p class="tiny">${esc(t.title)} : ${t.n}</p>`).join('')}</div>${owner ? `<form class="admin-panel" id="set"><h3>Paramètres</h3><input class="field" name="announcement" placeholder="Annonce" value="${esc(s.announcement)}"><select class="field" name="registration"><option value="open">Inscriptions ouvertes</option><option value="closed" ${s.registration === 'closed' ? 'selected' : ''}>Inscriptions fermées</option></select><button class="btn">Enregistrer</button></form><form class="admin-panel" id="reset"><h3>Mot de passe oublié</h3><input class="field" name="id" type="number" placeholder="N° du compte (voir Utilisateurs)" required><button class="btn">Créer un mot de passe temporaire</button></form>` : ''}`);
+
   if (!owner) return;
+
   $('#set').onsubmit = e => { e.preventDefault(); run(send('/api/owner/settings', 'PUT', Object.fromEntries(new FormData(e.target))).then(() => alert('Enregistré'))); };
+
   $('#reset').onsubmit = e => { e.preventDefault(); run(send(`/api/owner/users/${Number(new FormData(e.target).get('id'))}/reset`, 'POST').then(r => prompt('Mot de passe temporaire à transmettre :', r.password))); };
 };
+
 api('/api/settings').then(s => { if (s.announcement) $('#home').insertAdjacentHTML('afterbegin', `<div class="wrap" style="padding-top:14px"><div class="admin-panel">${esc(s.announcement)}</div></div>`); });
+
 $('#authForm').insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" id="forgot">Mot de passe oublié</button>');
+
 $('#forgot').onclick = () => run(send('/api/forgot', 'POST', { email: $('#email').value }).then(() => alert('Si ce compte existe, un e-mail a été envoyé.')));
+
 const token = location.hash.startsWith('#reset=') && location.hash.slice(7);
+
 if (token) {
   history.replaceState(null, '', '/');
   $('#detailContent').innerHTML = '<h2>Nouveau mot de passe</h2><form id="rs"><input class="field" type="password" name="password" minlength="10" required><button class="btn">Valider</button></form>';
@@ -1137,36 +1151,40 @@ if (token) {
 }
 
 // ===== SPLASH SCREEN SPELBOX =====
-// Utilise le bloc #splash-screen déjà présent dans index.html.
-// Aucun second écran ni élément HTML n'est créé ici.
+// Utilise le splash déjà présent dans index.html : #spelbox-splash.
+// La classe CSS existante .is-hidden déclenche le fondu de sortie.
 (() => {
-  const splash = document.getElementById('splash-screen');
+  const splash = document.getElementById('spelbox-splash');
+
   if (!splash || splash.dataset.spelboxController === '1') return;
 
   splash.dataset.spelboxController = '1';
   let finished = false;
 
-  const finishSplash = () => {
+  function closeSplash() {
     if (finished) return;
     finished = true;
-    splash.classList.add('splash-hidden');
-    window.setTimeout(() => splash.remove(), 500);
-  };
 
-  // Respecte la préférence système de réduction des animations.
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    finishSplash();
+    splash.classList.add('is-hidden');
+
+    window.setTimeout(() => {
+      splash.remove();
+    }, 700);
+  }
+
+  // Respecter les préférences de réduction des animations.
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    closeSplash();
     return;
   }
 
-  // Durée maximale du splash : 4 secondes.
-  const splashTimer = window.setTimeout(finishSplash, 4000);
+  // Fermeture automatique après 4 secondes maximum.
+  const timer = window.setTimeout(closeSplash, 4000);
 
-  // Ne bloque pas l'application si l'utilisateur change d'onglet.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      window.clearTimeout(splashTimer);
-      finishSplash();
+      window.clearTimeout(timer);
+      closeSplash();
     }
   }, { once: true });
 })();
