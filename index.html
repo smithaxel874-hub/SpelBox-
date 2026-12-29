@@ -75,6 +75,31 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
 @keyframes splash-grid{to{opacity:.35;transform:perspective(500px) rotateX(62deg) scale(1.95) translateY(12px)}}
 @media(prefers-reduced-motion:reduce){#spelbox-splash *,#spelbox-splash::before,#spelbox-splash::after{animation:none!important}.splash-name span,.splash-tagline{opacity:1;transform:none;filter:none}.splash-loader span{transform:scaleX(1)}}
 
+
+/* ===== MEDIA ENGINES PERSISTANTS ===== */
+.media-dock{position:fixed;z-index:120;right:14px;bottom:82px;width:min(440px,calc(100vw - 28px));background:#090b0c;border:1px solid #ffffff24;border-radius:14px;box-shadow:0 18px 55px #000b;overflow:hidden}
+.media-dock video{display:block;width:100%;max-height: min(48vh,320px);background:#000;aspect-ratio:16/9}
+.media-dock-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#171a1b}
+.media-dock-title{font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-dock-actions{display:flex;gap:6px;flex:none}
+.media-dock button,.media-dock select{border:1px solid #ffffff20;border-radius:7px;background:#252a2b;color:white;padding:7px 9px;font-size:12px}
+.media-tools{display:flex;gap:7px;flex-wrap:wrap;padding:8px 10px;background:#111516}
+.media-tools select{max-width:48%;min-width:95px}
+.media-chapters{display:flex;gap:6px;overflow-x:auto;padding:0 10px 9px;background:#111516}
+.media-chapters button{white-space:nowrap}
+.audio-dock{position:fixed;z-index:119;left:10px;right:10px;bottom:76px;display:flex;align-items:center;gap:10px;padding:10px;background:#18211e;border:1px solid #28bd8b55;border-radius:13px;box-shadow:0 12px 35px #0009}
+.audio-cover{width:46px;height:46px;flex:none;object-fit:cover;border-radius:7px;background:#303832}
+.audio-meta{min-width:0;flex:1}.audio-meta strong,.audio-meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.audio-meta small{font-size:11px;color:#aab9b2}
+.audio-controls{display:flex;align-items:center;gap:5px}.audio-controls button{border:0;border-radius:8px;padding:9px;background:#2a3932;color:white;font-weight:800}
+.audio-controls button.primary{background:var(--accent);color:#07150f}
+.audio-dock audio{display:none}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}
+.gallery-thumb{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#292d30;cursor:zoom-in}
+.image-viewer{position:fixed;inset:0;z-index:250;background:#000f;display:none;align-items:center;justify-content:center;padding:15px}
+.image-viewer.show{display:flex}.image-viewer img{max-width:100%;max-height:90vh;object-fit:contain}
+.image-viewer button{position:absolute;top:15px;right:15px;background:#ffffff22;color:white;border:0;border-radius:50%;width:42px;height:42px;font-size:25px}
+@media(max-width:600px){.media-dock{left:8px;right:8px;bottom:78px;width:auto}.media-dock video{max-height:35vh}.audio-dock{left:6px;right:6px;bottom:74px;padding:8px;gap:7px}.audio-cover{width:40px;height:40px}.audio-controls button{padding:8px 9px}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -87,18 +112,6 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
     <p class="splash-status">Initialisation de votre univers</p>
   </div>
 </div>
-
-<script>
-/* Sécurité : le site ne reste jamais bloqué sur l'écran d'ouverture,
-   même si un autre script rencontre une erreur. */
-window.setTimeout(() => {
-  const splash = document.getElementById('spelbox-splash');
-  if (splash) {
-    splash.classList.add('is-hidden');
-    window.setTimeout(() => splash.remove(), 700);
-  }
-}, 4500);
-</script>
 
 <header class="top">
   <nav class="nav">
@@ -133,12 +146,52 @@ window.setTimeout(() => {
 </nav>
 <div id="authModal" class="modal"><div class="modal-box"><button class="close" id="closeAuth">×</button><h2 id="authTitle">Connexion</h2><div class="tabs"><button class="btn secondary" data-mode="login">Connexion</button><button class="btn secondary" data-mode="register">Inscription</button></div><form id="authForm"><div class="form-group"><label for="email">Adresse e-mail</label><input id="email" type="email" required autocomplete="email"></div><div class="form-group"><label for="password">Mot de passe</label><input id="password" type="password" required autocomplete="current-password"></div><p id="authError" class="error"></p><button class="btn" type="submit">Continuer</button></form></div></div>
 <div id="detailModal" class="modal"><div class="modal-box"><button class="close" id="closeDetail">×</button><div id="detailContent"></div></div></div>
+
+<!-- Lecteurs persistants : ils restent actifs quand une fiche est fermée -->
+<section id="videoDock" class="media-dock hidden" aria-label="Lecteur vidéo">
+  <div class="media-dock-top">
+    <span id="videoTitle" class="media-dock-title">Lecture vidéo</span>
+    <div class="media-dock-actions">
+      <button type="button" id="videoMini" title="Réduire">Réduire</button>
+      <button type="button" id="videoFull" title="Plein écran">⛶</button>
+      <button type="button" id="videoClose" title="Fermer">×</button>
+    </div>
+  </div>
+  <video id="videoPlayer" controls playsinline preload="metadata"></video>
+  <div class="media-tools">
+    <select id="videoQuality" aria-label="Qualité vidéo"><option value="-1">Qualité auto</option></select>
+    <select id="videoAudio" aria-label="Piste audio"><option value="-1">Audio par défaut</option></select>
+    <select id="videoSubtitle" aria-label="Sous-titres"><option value="-1">Sous-titres désactivés</option></select>
+  </div>
+  <div id="videoChapters" class="media-chapters"></div>
+</section>
+<section id="audioDock" class="audio-dock hidden" aria-label="Lecteur musical">
+  <img id="audioCover" class="audio-cover" alt="Pochette de l’album">
+  <div class="audio-meta"><strong id="audioTitle">Lecture audio</strong><small id="audioArtist">SPELBOX MUSIC</small></div>
+  <div class="audio-controls">
+    <button type="button" id="audioPrev" aria-label="Précédent">|◀</button>
+    <button type="button" id="audioToggle" class="primary" aria-label="Lecture ou pause">▶</button>
+    <button type="button" id="audioNext" aria-label="Suivant">▶|</button>
+  </div>
+  <audio id="audioPlayer" preload="metadata"></audio>
+</section>
+<div id="imageViewer" class="image-viewer" role="dialog" aria-modal="true" aria-label="Visionneuse d’image">
+  <button type="button" id="imageViewerClose" aria-label="Fermer">×</button>
+  <img id="imageViewerImage" alt="">
+</div>
+
 <script>
 const $ = selector => document.querySelector(selector);
 let page=1,query='',mode='login',me=null;
 const api=async(path,options={})=>{const response=await fetch(path,{credentials:'same-origin',...options,headers:{...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Une erreur est survenue.');return data;};
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const poster=url=>url?`<img class="poster" loading="lazy" src="${esc(url)}" alt="">`:'<div class="poster"></div>';
+const poster=(url,item={})=>{
+  if(!url)return '<div class="poster" aria-hidden="true"></div>';
+  const avif=item.posterAvif||item.poster_avif||'';
+  const webp=item.posterWebp||item.poster_webp||'';
+  const srcset=item.posterSrcset||item.poster_srcset||'';
+  return `<picture>${avif?`<source type="image/avif" srcset="${esc(avif)}">`:''}${webp?`<source type="image/webp" srcset="${esc(webp)}">`:''}<img class="poster" loading="lazy" decoding="async" fetchpriority="low" width="400" height="600" ${srcset?`srcset="${esc(srcset)}" sizes="(max-width:760px) 128px,175px"`:''} src="${esc(url)}" alt="${esc(item.title||'Affiche SpelBox')}" onerror="this.onerror=null"></picture>`;
+};
 const tile=item=>`<article class="tile" data-id="${esc(item.id)}">${poster(item.poster)}<div class="tile-info"><div class="tile-title">${esc(item.title)}</div><div class="tile-meta">${esc(item.kind||item.type||'')} ${item.year||''}</div></div></article>`;
 async function load(){return [];}
 function openAuth(){$('#authModal').classList.add('show');}
@@ -159,5 +212,7 @@ $('#authForm').addEventListener('submit',async e=>{e.preventDefault();$('#authEr
 $('#backBtn').addEventListener('click',showHome);
 </script>
 <script src="/app.js"></script>
+
+
 </body>
 </html>
