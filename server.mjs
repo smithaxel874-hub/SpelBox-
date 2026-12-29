@@ -1,4 +1,3 @@
-
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { randomBytes, createHash } from 'node:crypto';
@@ -11,11 +10,13 @@ const attempts = new Map();
 const routes = [];
 const route = (method, path, roles, fn) => routes.push({ method, re: new RegExp(`^${path}$`), roles, fn });
 const ADMIN = ['ADMIN', 'OWNER'];
+const USER = ['USER', ...ADMIN];
+const ALLOWED_KINDS = ['anime', 'film', 'serie', 'documentaire', 'musique', 'image'];
 
-function limit(key) {
+function limit(key, max = 10, windowMs = 9e5) {
   const now = Date.now(), a = attempts.get(key);
-  if (!a || now - a.t > 9e5) return attempts.set(key, { n: 1, t: now });
-  if (++a.n > 10) throw fail(429, 'Trop de tentatives, réessayez dans 15 minutes');
+  if (!a || now - a.t > windowMs) return attempts.set(key, { n: 1, t: now });
+  if (++a.n > max) throw fail(429, 'Trop de tentatives, réessayez plus tard');
 }
 
 function near(a, b, max) {
@@ -59,17 +60,21 @@ route('POST', '/api/logout', null, ({ token }) => {
   return {};
 });
 
-route('GET', '/api/me', ['USER', ...ADMIN], ({ user }) => user);
+route('GET', '/api/me', USER, ({ user }) => user);
 
 route('GET', '/api/anime', null, ({ url }) => {
   const p = url.searchParams, page = Math.max(1, parseInt(p.get('page')) || 1);
-  const where = ['review=0', 'search LIKE ?'], args = [`%${norm(p.get('q'))}%`];
+  const qNorm = norm(p.get('q'));
+  const where = ['review=0', 'search LIKE ?'], args = [`%${qNorm}%`];
   if (p.get('kind')) { where.push('kind=?'); args.push(p.get('kind')); }
   if (p.get('year')) { where.push('year=?'); args.push(Number(p.get('year'))); }
   if (p.get('genre')) { where.push('genres LIKE ?'); args.push(`%${p.get('genre')}%`); }
   const sql = w => `SELECT id,title,type,kind,year,poster,status FROM anime WHERE ${w.join(' AND ')} ORDER BY year DESC,id DESC LIMIT 24 OFFSET ?`;
   const found = db.prepare(sql(where)).all(...args, (page - 1) * 24);
-  const q = norm(p.get('q')).slice(0, 60);
+  if (!found.length && page === 1 && qNorm.length >= 2) {
+    db.prepare('INSERT INTO telemetry(kind,detail) VALUES(?,?)').run('zero_search', qNorm.slice(0, 80));
+  }
+  const q = qNorm.slice(0, 60);
   if (found.length || page > 1 || q.length < 4) return found;
   const max = q.length > 7 ? 2 : 1;
   const ids = db.prepare(`SELECT id,search FROM anime WHERE ${where.filter((_, i) => i !== 1).join(' AND ')}`).all(...args.slice(1))
@@ -78,7 +83,6 @@ route('GET', '/api/anime', null, ({ url }) => {
   return ids.length ? db.prepare(sql([`id IN (${ids.map(Number)})`])).all(0) : [];
 });
 
-const USER = ['USER', ...ADMIN];
 const visible = id => {
   if (!db.prepare('SELECT 1 FROM anime WHERE id=? AND review=0').get(id)) throw fail(404, 'Introuvable');
   return id;
@@ -88,12 +92,12 @@ const card = 'a.id,a.title,a.type,a.year,a.poster';
 route('GET', '/api/favorites', USER, ({ user }) =>
   db.prepare(`SELECT ${card} FROM favorites f JOIN anime a ON a.id=f.anime_id WHERE f.user_id=? AND a.review=0`).all(user.id));
 
-route('PUT', '/api/favorites/(\\d+)', USER, ({ user, params }) => {
+route('PUT', '/api/favorites/(\d+)', USER, ({ user, params }) => {
   db.prepare('INSERT OR IGNORE INTO favorites VALUES(?,?)').run(user.id, visible(params[0]));
   return {};
 });
 
-route('DELETE', '/api/favorites/(\\d+)', USER, ({ user, params }) => {
+route('DELETE', '/api/favorites/(\d+)', USER, ({ user, params }) => {
   db.prepare('DELETE FROM favorites WHERE user_id=? AND anime_id=?').run(user.id, params[0]);
   return {};
 });
@@ -101,10 +105,10 @@ route('DELETE', '/api/favorites/(\\d+)', USER, ({ user, params }) => {
 route('GET', '/api/history', USER, ({ user }) =>
   db.prepare(`SELECT ${card},p.seconds FROM progress p JOIN videos v ON v.id=p.source_id JOIN anime a ON a.id=v.anime_id WHERE p.user_id=? AND a.review=0 ORDER BY p.at DESC LIMIT 50`).all(user.id));
 
-route('GET', '/api/videos/(\\d+)', USER, ({ user, params }) =>
+route('GET', '/api/videos/(\d+)', USER, ({ user, params }) =>
   db.prepare('SELECT v.id,v.label,v.url,v.season,v.episode,p.seconds FROM videos v LEFT JOIN progress p ON p.source_id=v.id AND p.user_id=? WHERE v.anime_id=? ORDER BY v.season,v.episode,v.id').all(user.id, visible(params[0])));
 
-route('PUT', '/api/progress/(\\d+)', USER, ({ user, params, body }) => {
+route('PUT', '/api/progress/(\d+)', USER, ({ user, params, body }) => {
   db.prepare("INSERT INTO progress VALUES(?,?,?,datetime('now')) ON CONFLICT DO UPDATE SET seconds=excluded.seconds,at=excluded.at")
     .run(user.id, params[0], Math.max(0, Number(body.seconds) || 0));
   return {};
@@ -113,26 +117,26 @@ route('PUT', '/api/progress/(\\d+)', USER, ({ user, params, body }) => {
 route('POST', '/api/admin/videos', ADMIN, ({ body, user }) => {
   if (!String(body.licence || '').trim() || !body.url) throw fail(400, 'URL et justificatif de droits obligatoires');
   db.prepare('INSERT INTO videos(anime_id,label,url,licence,season,episode) VALUES(?,?,?,?,?,?)')
-    .run(body.anime_id, body.label || 'Vidéo', https(body.url), body.licence, Number(body.season) || null, Number(body.episode) || null);
+    .run(body.anime_id, body.label || 'Média', https(body.url), String(body.licence).trim(), Number(body.season) || null, Number(body.episode) || null);
   log(user.id, 'video_add', body.anime_id);
   return {};
 });
 
-route('DELETE', '/api/admin/videos/(\\d+)', ADMIN, ({ params, user }) => {
+route('DELETE', '/api/admin/videos/(\d+)', ADMIN, ({ params, user }) => {
   db.prepare('DELETE FROM videos WHERE id=?').run(params[0]);
   log(user.id, 'video_delete', params[0]);
   return {};
 });
 
 route('POST', '/api/admin/anime', ADMIN, ({ body, user }) => {
-  if (!body.title || !['anime', 'film', 'serie', 'documentaire'].includes(body.kind)) throw fail(400, 'Titre et catégorie requis');
+  if (!body.title || !ALLOWED_KINDS.includes(body.kind)) throw fail(400, 'Titre et catégorie requis');
   const id = db.prepare("INSERT INTO anime(title,kind,year,genres,synopsis,poster,search,locked,created_at) VALUES(?,?,?,?,?,?,?,1,datetime('now'))")
     .run(body.title, body.kind, Number(body.year) || null, body.genres || null, body.synopsis || null, https(body.poster), `|${norm(body.title)}|`).lastInsertRowid;
   log(user.id, 'anime_add', id);
   return { id: Number(id) };
 });
 
-route('GET', '/api/anime/(\\d+)', null, ({ params }) =>
+route('GET', '/api/anime/(\d+)', null, ({ params }) =>
   db.prepare('SELECT * FROM anime WHERE id=? AND review=0').get(params[0]) || Promise.reject(fail(404, 'Introuvable')));
 
 route('GET', '/api/admin/stats', ADMIN, () => ({
@@ -149,7 +153,7 @@ route('POST', '/api/admin/sync', ADMIN, ({ user }) => {
   return { started: true };
 });
 
-route('PATCH', '/api/admin/anime/(\\d+)', ADMIN, ({ params, body, user }) => {
+route('PATCH', '/api/admin/anime/(\d+)', ADMIN, ({ params, body, user }) => {
   const keys = ['title', 'synopsis', 'poster', 'banner', 'review'].filter(k => k in body);
   if (!keys.length) throw fail(400, 'Rien à modifier');
   https(body.poster);
@@ -160,7 +164,7 @@ route('PATCH', '/api/admin/anime/(\\d+)', ADMIN, ({ params, body, user }) => {
   return {};
 });
 
-route('DELETE', '/api/admin/anime/(\\d+)', ADMIN, ({ params, user }) => {
+route('DELETE', '/api/admin/anime/(\d+)', ADMIN, ({ params, user }) => {
   db.prepare('DELETE FROM anime WHERE id=?').run(params[0]);
   log(user.id, 'anime_delete', params[0]);
   return {};
@@ -169,7 +173,7 @@ route('DELETE', '/api/admin/anime/(\\d+)', ADMIN, ({ params, user }) => {
 route('GET', '/api/admin/users', ADMIN, () =>
   db.prepare('SELECT id,email,role,active FROM users').all());
 
-route('PATCH', '/api/owner/users/(\\d+)', ['OWNER'], ({ params, body, user }) => {
+route('PATCH', '/api/owner/users/(\d+)', ['OWNER'], ({ params, body, user }) => {
   const target = db.prepare('SELECT * FROM users WHERE id=?').get(params[0]);
   if (!target || target.role === 'OWNER') throw fail(403, 'Modification interdite');
   const role = ['USER', 'ADMIN'].includes(body.role) ? body.role : target.role;
@@ -189,7 +193,7 @@ route('POST', '/api/password', USER, ({ user, body, res }) => {
   return start(res, user.email, body.password);
 });
 
-route('POST', '/api/owner/users/(\\d+)/reset', ['OWNER'], ({ params, user }) => {
+route('POST', '/api/owner/users/(\d+)/reset', ['OWNER'], ({ params, user }) => {
   const t = db.prepare("SELECT id FROM users WHERE id=? AND role<>'OWNER'").get(params[0]);
   if (!t) throw fail(403, 'Modification interdite');
   const password = randomBytes(9).toString('base64url');
@@ -199,11 +203,11 @@ route('POST', '/api/owner/users/(\\d+)/reset', ['OWNER'], ({ params, user }) => 
   return { password };
 });
 
-route('GET', '/api/comments/(\\d+)', null, ({ params, user }) =>
+route('GET', '/api/comments/(\d+)', null, ({ params, user }) =>
   db.prepare("SELECT c.id,c.body,c.at,substr(u.email,1,instr(u.email,'@')-1) author,c.user_id=? mine FROM comments c JOIN users u ON u.id=c.user_id WHERE c.anime_id=? ORDER BY c.id DESC LIMIT 50")
     .all(user?.id ?? 0, visible(params[0])));
 
-route('POST', '/api/comments/(\\d+)', USER, ({ params, user, body }) => {
+route('POST', '/api/comments/(\d+)', USER, ({ params, user, body }) => {
   const text = String(body.body || '').trim().slice(0, 1000);
   if (!text) throw fail(400, 'Commentaire vide');
   limit('c' + user.id);
@@ -211,7 +215,7 @@ route('POST', '/api/comments/(\\d+)', USER, ({ params, user, body }) => {
   return {};
 });
 
-route('DELETE', '/api/comments/(\\d+)', USER, ({ params, user }) => {
+route('DELETE', '/api/comments/(\d+)', USER, ({ params, user }) => {
   const r = db.prepare('DELETE FROM comments WHERE id=? AND (user_id=? OR ?)').run(params[0], user.id, Number(user.role !== 'USER'));
   if (!r.changes) throw fail(403, 'Suppression interdite');
   log(user.id, 'comment_delete', params[0]);
@@ -235,6 +239,49 @@ route('GET', '/api/admin/usage', ADMIN, () => ({
   top: db.prepare('SELECT a.title,count(DISTINCT p.user_id) n FROM progress p JOIN videos v ON v.id=p.source_id JOIN anime a ON a.id=v.anime_id GROUP BY a.id ORDER BY n DESC LIMIT 5').all()
 }));
 
+// DMCA / Signalement de retrait
+route('POST', '/api/takedowns', null, ({ body, ip }) => {
+  limit('dmca' + ip, 5, 36e5);
+  const email = String(body.email || '').trim().slice(0, 180);
+  const reason = String(body.reason || '').trim().slice(0, 2000);
+  const animeId = body.anime_id ? Number(body.anime_id) : null;
+  if (!/^\S+@\S+\.\S+$/.test(email) || reason.length < 10) throw fail(400, 'E-mail valide et motif requis');
+  const r = db.prepare('INSERT INTO takedowns(anime_id,requester_email,reason) VALUES(?,?,?)').run(animeId, email, reason);
+  log(null, 'dmca_submit', `id=${r.lastInsertRowid} anime=${animeId || ''}`);
+  return { id: Number(r.lastInsertRowid) };
+});
+
+route('GET', '/api/admin/takedowns', ADMIN, () =>
+  db.prepare('SELECT * FROM takedowns ORDER BY id DESC LIMIT 100').all());
+
+route('PATCH', '/api/admin/takedowns/(\d+)', ADMIN, ({ params, body, user }) => {
+  const status = body.status;
+  if (!['resolved', 'rejected'].includes(status)) throw fail(400, 'Statut invalide');
+  const row = db.prepare('SELECT * FROM takedowns WHERE id=?').get(params[0]);
+  if (!row) throw fail(404, 'Demande introuvable');
+  db.prepare("UPDATE takedowns SET status=?,resolved_at=datetime('now') WHERE id=?").run(status, row.id);
+  if (status === 'resolved' && body.hide_anime && row.anime_id) {
+    db.prepare('UPDATE anime SET review=1,locked=1 WHERE id=?').run(row.anime_id);
+  }
+  log(user.id, 'dmca_update', `${row.id} -> ${status}`);
+  return {};
+});
+
+// Télémétrie (HLS errors, TTFF, recherches sans résultat)
+route('POST', '/api/telemetry', null, ({ body, ip }) => {
+  limit('tel' + ip, 120, 60e3);
+  const kind = String(body.kind || '').slice(0, 40);
+  if (!['hls_error', 'ttff', 'zero_search'].includes(kind)) throw fail(400, 'Type invalide');
+  const detail = String(body.detail || '').slice(0, 300);
+  db.prepare('INSERT INTO telemetry(kind,detail) VALUES(?,?)').run(kind, detail);
+  return {};
+});
+
+route('GET', '/api/admin/telemetry', ADMIN, () => ({
+  counts: db.prepare("SELECT kind,count(*) n FROM telemetry WHERE at>datetime('now','-7 days') GROUP BY kind").all(),
+  recent: db.prepare('SELECT * FROM telemetry ORDER BY id DESC LIMIT 50').all()
+}));
+
 const sha = t => createHash('sha256').update(String(t)).digest('hex');
 
 route('POST', '/api/forgot', null, ({ body, ip }) => {
@@ -250,7 +297,7 @@ route('POST', '/api/forgot', null, ({ body, ip }) => {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from, to: u.email, subject: 'Spelbox : nouveau mot de passe',
+        from, to: u.email, subject: 'SB : nouveau mot de passe',
         text: `Lien valable 1 heure : ${site}/#reset=${token}`
       })
     }).then(r => {
@@ -269,10 +316,10 @@ route('POST', '/api/reset', null, ({ body }) => {
   return {};
 });
 
-route('GET', '/api/episodes/(\\d+)', null, ({ params }) =>
+route('GET', '/api/episodes/(\d+)', null, ({ params }) =>
   db.prepare('SELECT season,episode,title FROM episodes WHERE anime_id=? ORDER BY season,episode').all(visible(params[0])));
 
-route('POST', '/api/admin/episodes/(\\d+)', ADMIN, async ({ params, user }) => {
+route('POST', '/api/admin/episodes/(\d+)', ADMIN, async ({ params, user }) => {
   const count = await importEpisodes(Number(visible(params[0]))).catch(() => {
     throw fail(502, 'Source indisponible');
   });
@@ -284,7 +331,8 @@ export const server = http.createServer(async (req, res) => {
   const send = (code, data) => {
     res.writeHead(code, {
       'Content-Type': 'application/json; charset=utf-8',
-      'X-Content-Type-Options': 'nosniff'
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store'
     });
     res.end(JSON.stringify(data));
   };
@@ -316,19 +364,26 @@ export const server = http.createServer(async (req, res) => {
     }
 
     const files = {
-      '/app.js': 'text/javascript',
-      '/manifest.webmanifest': 'application/manifest+json'
+      '/app.js': { type: 'text/javascript', cache: 'public, max-age=3600' },
+      '/manifest.webmanifest': { type: 'application/manifest+json', cache: 'public, max-age=86400' },
+      '/sw.js': { type: 'text/javascript', cache: 'no-cache' }
     };
 
     if (req.method === 'GET' && files[url.pathname]) {
-      res.writeHead(200, { 'Content-Type': files[url.pathname] + '; charset=utf-8' });
+      const meta = files[url.pathname];
+      res.writeHead(200, {
+        'Content-Type': meta.type + '; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': meta.cache
+      });
       return res.end(await readFile(new URL('.' + url.pathname, import.meta.url)));
     }
 
     if (req.method === 'GET' && !url.pathname.startsWith('/api/')) {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
-        'X-Content-Type-Options': 'nosniff'
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'no-cache'
       });
       return res.end(await readFile(new URL('./index.html', import.meta.url)));
     }
@@ -340,7 +395,7 @@ export const server = http.createServer(async (req, res) => {
 });
 
 if (process.argv[1]?.endsWith('server.mjs')) {
-  server.listen(process.env.PORT || 3000, () => console.log('Spelbox prêt'));
+  server.listen(process.env.PORT || 3000, () => console.log('SB prêt'));
   db.prepare('DELETE FROM sessions WHERE expires<?').run(Date.now());
   syncAll();
   setInterval(syncAll, 6 * 3600e3);
