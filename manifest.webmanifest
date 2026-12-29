@@ -1,1 +1,8 @@
-{"name":"Spelbox","short_name":"Spelbox","start_url":"/","display":"standalone","background_color":"#090b12","theme_color":"#090b12"}
+{
+  "name": "SB",
+  "short_name": "SB",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090b12",
+  "theme_color": "#090b12"
+}
