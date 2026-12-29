@@ -1,4 +1,4 @@
-JavaScript
+
 /* SpelBox — interface d'accueil, catalogue et fonctions utilisateur */
 
 let kind='',genre='',year='',hls;
@@ -151,7 +151,6 @@ function installTrendCarousel(){
     }
 
     @media(max-width:600px){
-
       .spel-hero-card{
         flex-basis:210px;
         height:315px;
@@ -160,7 +159,6 @@ function installTrendCarousel(){
       .spel-hero{
         margin-bottom:20px;
       }
-
     }
 
     @media(prefers-reduced-motion:reduce){
@@ -217,11 +215,8 @@ function trendCarousel(items){
     <section class="spel-hero">
 
       <div class="spel-hero-head">
-
         <h2>À la une sur SpelBox</h2>
-
         <span>FILMS · SÉRIES · ANIMES</span>
-
       </div>
 
       <div class="spel-hero-window" id="spelHeroWindow">
@@ -250,32 +245,25 @@ function shelf(title,items,id,tabNames=[]){
   return `<section class="shelf" id="${id}">
 
     <div class="section-head">
-
       <h2>${title}</h2>
-
       <a class="see-all" href="#allResults" data-show-all>
         Tout ›
       </a>
-
     </div>
 
     ${tabNames.length?`
       <div class="tabs">
-
         ${tabNames.map((t,i)=>`
           <button class="tab ${i===0?'active':''}"
                   data-shelf-tab="${esc(t)}">
             ${esc(t)}
           </button>
         `).join('')}
-
       </div>
     `:''}
 
     <div class="shelf-track">
-
       ${items.slice(0,16).map((x,i)=>card(x,i)).join('')}
-
     </div>
 
   </section>`;
@@ -300,10 +288,8 @@ function renderHome(items){
 
   let html='';
 
-  // GRAND CARROUSEL MIXTE
   html+=trendCarousel(items);
 
-  // RAYON ANIMES
   html+=shelf(
     'Animes tendance',
     animes,
@@ -311,7 +297,6 @@ function renderHome(items){
     ['En diffusion','TOP 100','Automne 2025','Été 2026']
   );
 
-  // RAYON FILMS
   html+=shelf(
     'Films tendance',
     films,
@@ -319,14 +304,12 @@ function renderHome(items){
     ['Films','Nouveauté','Hollywood','Nollywood','Anime']
   );
 
-  // RAYON SÉRIES
   html+=shelf(
     'Séries à découvrir',
     series,
     'series'
   );
 
-  // RAYON DOCUMENTAIRES
   html+=shelf(
     'Documentaires',
     docs,
@@ -351,8 +334,6 @@ function renderHome(items){
     items.length<24
   );
 
-  // ONGLET DES RAYONS
-
   document.querySelectorAll('[data-shelf-tab]').forEach(b=>
     b.addEventListener('click',()=>{
 
@@ -371,21 +352,15 @@ function renderHome(items){
         :films;
 
       if(name==='TOP 100'){
-
         track.innerHTML=source.slice(0,100)
           .map((x,i)=>card(x,i)).join('');
-
       }else{
-
         track.innerHTML=source.slice(0,16)
           .map((x,i)=>card(x,i)).join('');
-
       }
 
     })
   );
-
-  // AFFICHER TOUS LES RÉSULTATS
 
   document.querySelectorAll('[data-show-all]').forEach(a=>
     a.onclick=()=>$('#allResults').scrollIntoView({
@@ -413,8 +388,6 @@ async function load(reset=true){
 
     const items=await api('/api/anime?'+params);
 
-    // La synchronisation distante démarre au lancement du serveur.
-    // On retente quelques fois si le premier chargement arrive trop tôt.
     if(!items.length && reset && currentView==='home' && !query && !kind && !genre && !year && catalogRetry<8){
       catalogRetry++;
       $('#catalog').innerHTML='<div class="empty">Le catalogue se synchronise… Actualisation automatique.</div>';
@@ -422,6 +395,7 @@ async function load(reset=true){
       window.spelCatalogRetryTimer=setTimeout(()=>load(true),5000);
       return;
     }
+
     if(items.length) catalogRetry=0;
 
     if(reset)currentItems=[];
@@ -436,9 +410,7 @@ async function load(reset=true){
       !year&&
       page===1
     ){
-
       renderHome(items);
-
     }else{
 
       $('#catalog').innerHTML='';
@@ -502,7 +474,7 @@ function applyFilter(k='',g=''){
   });
 
 }
-JavaScript
+
 // ===== RECHERCHE =====
 
 $('#search').addEventListener('input',e=>{
@@ -786,8 +758,8 @@ document.addEventListener('click',e=>{
 
   })());
 
-})
-JavaScript
+});
+
 // ===== LECTEUR VIDÉO =====
 
 async function play(v){
@@ -839,9 +811,7 @@ async function play(v){
   el.onpause=save;
 
   el.onended=()=>send('/api/progress/'+v.id,'PUT',{
-
     seconds:Math.floor(el.duration)
-
   }).catch(()=>{});
 
   if(v.url.split('?')[0].endsWith('.m3u8')){
@@ -971,12 +941,10 @@ renderAdmin=async function(){
       ${f('title','Titre')}
 
       <select class="field" name="kind">
-
         <option value="anime">anime</option>
         <option value="film">film</option>
         <option value="serie">serie</option>
         <option value="documentaire">documentaire</option>
-
       </select>
 
       ${f('year','Année')}
@@ -1096,73 +1064,600 @@ renderAdmin=async function(){
     ({id,...d},m)=>
       m==='DELETE'&&!confirm('Supprimer ce titre ?')
         ?Promise.reject(Error('Annulé'))
-        :send('/api/admin/anime/' + Number(id), m, d));
+        :send('/api/admin/anime/' + Number(id), m, d)
+  );
 
-  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>run(send('/api/owner/users/'+b.dataset.u,'PATCH',JSON.parse(b.dataset.b)).then(renderAdmin)));
+  document.querySelectorAll('[data-u]').forEach(b=>
+    b.onclick=()=>run(
+      send(
+        '/api/owner/users/'+b.dataset.u,
+        'PATCH',
+        JSON.parse(b.dataset.b)
+      ).then(renderAdmin)
+    )
+  );
+
 };
-JavaScript
-refreshMe().then(()=>{load(true);if(location.pathname==='/admin')showAdmin();});
+
+// ===== INITIALISATION =====
+
+refreshMe().then(()=>{
+  load(true);
+  if(location.pathname==='/admin')showAdmin();
+});
+// ===== RAFRAÎCHISSEMENT DU COMPTE =====
+
+const baseRefresh=refreshMe;
+
+refreshMe=async function(){
+
+  await baseRefresh();
+
+  $('#adminBtn')?.remove();
+  $('#profileBtn')?.remove();
+
+  if(me&&me.role!=='USER'){
+
+    $('#accountBtn').insertAdjacentHTML(
+      'beforebegin',
+      '<button class="btn secondary" id="adminBtn">Admin</button>'
+    );
+
+    $('#adminBtn').onclick=showAdmin;
+
+  }
+
+  if(me){
+
+    $('#accountBtn').textContent='●';
+    $('#accountBtn').title=me.email||'Compte';
+    $('#accountBtn').onclick=()=>profile();
+
+    $('#accountBtn').insertAdjacentHTML(
+      'afterend',
+      '<button class="btn secondary" id="logoutBtn" style="display:none">Déconnexion</button>'
+    );
+
+    $('#accountBtn').ondblclick=logout;
+
+  }else{
+
+    $('#accountBtn').textContent='↑';
+    $('#accountBtn').onclick=openAuth;
+
+  }
+
+};
+
+// ===== ADMINISTRATION =====
+
+const baseAdmin=renderAdmin;
+
+renderAdmin=async function(){
+
+  $('#adminContent').innerHTML=
+    '<div class="empty">Chargement...</div>';
+
+  if(!me||me.role==='USER')return;
+
+  const users=await api('/api/admin/users');
+
+  const f=(n,p)=>
+    `<input class="field" name="${n}" placeholder="${p}">`;
+
+  $('#adminContent').innerHTML=`
+
+    <form class="admin-panel" id="add">
+
+      <h3>Ajouter un titre</h3>
+
+      ${f('title','Titre')}
+
+      <select class="field" name="kind">
+        <option value="anime">anime</option>
+        <option value="film">film</option>
+        <option value="serie">serie</option>
+        <option value="documentaire">documentaire</option>
+      </select>
+
+      ${f('year','Année')}
+      ${f('genres','Genres')}
+      ${f('poster','Affiche (https)')}
+      ${f('synopsis','Synopsis')}
+
+      <button class="btn">Ajouter</button>
+
+    </form>
+
+    <form class="admin-panel" id="edit">
+
+      <h3>Modifier ou supprimer</h3>
+
+      ${f('id','N° du titre')}
+      ${f('title','Nouveau titre')}
+      ${f('poster','Nouvelle affiche (https)')}
+      ${f('synopsis','Nouveau synopsis')}
+
+      <button class="btn" type="submit" value="PATCH">
+        Modifier
+      </button>
+
+      <button class="btn danger" type="submit" value="DELETE">
+        Supprimer
+      </button>
+
+    </form>
+
+    <form class="admin-panel" id="vid">
+
+      <h3>Ajouter une source vidéo</h3>
+
+      ${f('anime_id','N° du titre')}
+      ${f('label','Libellé')}
+      ${f('season','Saison')}
+      ${f('episode','Épisode')}
+      ${f('url','URL HLS ou MP4 (https)')}
+      ${f('licence','Justificatif de droits')}
+
+      <button class="btn">Ajouter</button>
+
+    </form>
+
+    <div class="admin-panel">
+
+      <h3>Utilisateurs</h3>
+
+      ${users.map(u=>`
+
+        <div class="rowline">
+
+          <span class="grow">
+            ${esc(u.email)} · ${u.role} · n° ${u.id}${u.active?'':' · désactivé'}
+          </span>
+
+          ${me.role==='OWNER'&&u.role!=='OWNER'?`
+
+            <button class="btn"
+                    data-u="${u.id}"
+                    data-b='${JSON.stringify({role:u.role==='ADMIN'?'USER':'ADMIN'})}'>
+
+              ${u.role==='ADMIN'?'Retirer admin':'Nommer admin'}
+
+            </button>
+
+            <button class="btn danger"
+                    data-u="${u.id}"
+                    data-b='${JSON.stringify({active:!u.active})}'>
+
+              ${u.active?'Désactiver':'Activer'}
+
+            </button>
+
+          `:''}
+
+        </div>
+
+      `).join('')}
+
+    </div>
+
+  `;
+
+  const submit=(sel,fn)=>$(sel).onsubmit=e=>{
+
+    e.preventDefault();
+
+    const d=Object.fromEntries(
+      [...new FormData(e.target)].filter(x=>x[1])
+    );
+
+    run(fn(d,e.submitter?.value).then(()=>{
+
+      alert('Enregistré');
+      e.target.reset();
+
+    }));
+
+  };
+
+  submit(
+    '#add',
+    d=>send('/api/admin/anime','POST',d)
+      .then(r=>alert('Titre n° '+r.id))
+  );
+
+  submit(
+    '#vid',
+    d=>send('/api/admin/videos','POST',d)
+  );
+
+  submit(
+    '#edit',
+    ({id,...d},m)=>
+      m==='DELETE'&&!confirm('Supprimer ce titre ?')
+        ?Promise.reject(Error('Annulé'))
+        :send('/api/admin/anime/' + Number(id), m, d)
+  );
+
+  document.querySelectorAll('[data-u]').forEach(b=>
+    b.onclick=()=>run(
+      send(
+        '/api/owner/users/'+b.dataset.u,
+        'PATCH',
+        JSON.parse(b.dataset.b)
+      ).then(renderAdmin)
+    )
+  );
+
+};
+
+refreshMe().then(()=>{
+  load(true);
+  if(location.pathname==='/admin')showAdmin();
+});
+
+// ===== COMMENTAIRES =====
 
 async function comments(id) {
+
   $('#comments')?.remove();
+
   const list = await api('/api/comments/' + id);
-  $('#detailContent').insertAdjacentHTML('beforeend', `<div id="comments"><h3>Commentaires</h3>${list.map(c => `<div class="rowline"><span class="grow"><b>${esc(c.author)}</b> ${esc(c.body)}</span>${me && (c.mine || me.role !== 'USER') ? `<button class="btn ghost" data-del="${c.id}">✕</button>` : ''}</div>`).join('')}${me ? '<form id="say"><input class="field" name="body" maxlength="1000" placeholder="Votre commentaire" required><button class="btn">Publier</button></form>' : ''}</div>`);
-  if (me) $('#say').onsubmit = e => { e.preventDefault(); run(send('/api/comments/' + id, 'POST', { body: e.target.body.value }).then(() => comments(id))); };
-  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => run(send('/api/comments/' + b.dataset.del, 'DELETE').then(() => comments(id))));
+
+  $('#detailContent').insertAdjacentHTML(
+    'beforeend',
+    `<div id="comments">
+
+      <h3>Commentaires</h3>
+
+      ${list.map(c => `
+        <div class="rowline">
+
+          <span class="grow">
+            <b>${esc(c.author)}</b> ${esc(c.body)}
+          </span>
+
+          ${me && (c.mine || me.role !== 'USER')
+            ? `<button class="btn ghost" data-del="${c.id}">✕</button>`
+            : ''
+          }
+
+        </div>
+      `).join('')}
+
+      ${me
+        ? '<form id="say"><input class="field" name="body" maxlength="1000" placeholder="Votre commentaire" required><button class="btn">Publier</button></form>'
+        : ''
+      }
+
+    </div>`
+  );
+
+  if (me) {
+
+    $('#say').onsubmit = e => {
+
+      e.preventDefault();
+
+      run(
+        send(
+          '/api/comments/' + id,
+          'POST',
+          { body: e.target.body.value }
+        ).then(() => comments(id))
+      );
+
+    };
+
+  }
+
+  document.querySelectorAll('[data-del]').forEach(b=>
+
+    b.onclick = () => run(
+      send(
+        '/api/comments/' + b.dataset.del,
+        'DELETE'
+      ).then(() => comments(id))
+    )
+
+  );
+
 }
 
+// ===== PROFIL =====
+
 function profile() {
-  $('#detailContent').innerHTML = `<button class="btn ghost" id="x">✕</button><h2>Mon profil</h2><p>${esc(me.email)}</p><form id="pw"><input class="field" type="password" name="current" placeholder="Mot de passe actuel" required><input class="field" type="password" name="password" placeholder="Nouveau mot de passe" minlength="10" required><button class="btn">Changer</button></form><p class="muted tiny">Mot de passe oublié : contactez le propriétaire du site.</p>`;
+
+  $('#detailContent').innerHTML = `
+
+    <button class="btn ghost" id="x">✕</button>
+
+    <h2>Mon profil</h2>
+
+    <p>${esc(me.email)}</p>
+
+    <form id="pw">
+
+      <input
+        class="field"
+        type="password"
+        name="current"
+        placeholder="Mot de passe actuel"
+        required
+      >
+
+      <input
+        class="field"
+        type="password"
+        name="password"
+        placeholder="Nouveau mot de passe"
+        minlength="10"
+        required
+      >
+
+      <button class="btn">Changer</button>
+
+    </form>
+
+    <p class="muted tiny">
+      Mot de passe oublié : contactez le propriétaire du site.
+    </p>
+
+  `;
+
   $('#detailModal').classList.add('show');
+
   $('#x').onclick = closeDetail;
-  $('#pw').onsubmit = e => { e.preventDefault(); run(send('/api/password', 'POST', Object.fromEntries(new FormData(e.target))).then(() => { alert('Mot de passe changé'); closeDetail(); })); };
+
+  $('#pw').onsubmit = e => {
+
+    e.preventDefault();
+
+    run(
+      send(
+        '/api/password',
+        'POST',
+        Object.fromEntries(new FormData(e.target))
+      ).then(() => {
+
+        alert('Mot de passe changé');
+        closeDetail();
+
+      })
+    );
+
+  };
+
 }
+
+// ===== STATISTIQUES ET PARAMÈTRES ADMIN =====
 
 const adminMore = renderAdmin;
 
 renderAdmin = async function () {
+
   await adminMore();
+
   if (!me || me.role === 'USER') return;
 
-  const u = await api('/api/admin/usage'), s = await api('/api/settings'), owner = me.role === 'OWNER';
+  const u = await api('/api/admin/usage');
+  const s = await api('/api/settings');
+  const owner = me.role === 'OWNER';
 
-  $('#adminContent').insertAdjacentHTML('afterbegin', `<div class="admin-panel"><h3>Statistiques</h3><p>Comptes ${u.comptes} · Favoris ${u.favoris} · Commentaires ${u.commentaires} · Lectures ${u.lectures}</p>${u.top.map(t => `<p class="tiny">${esc(t.title)} : ${t.n}</p>`).join('')}</div>${owner ? `<form class="admin-panel" id="set"><h3>Paramètres</h3><input class="field" name="announcement" placeholder="Annonce" value="${esc(s.announcement)}"><select class="field" name="registration"><option value="open">Inscriptions ouvertes</option><option value="closed" ${s.registration === 'closed' ? 'selected' : ''}>Inscriptions fermées</option></select><button class="btn">Enregistrer</button></form><form class="admin-panel" id="reset"><h3>Mot de passe oublié</h3><input class="field" name="id" type="number" placeholder="N° du compte (voir Utilisateurs)" required><button class="btn">Créer un mot de passe temporaire</button></form>` : ''}`);
+  $('#adminContent').insertAdjacentHTML(
+    'afterbegin',
+    `<div class="admin-panel">
+
+      <h3>Statistiques</h3>
+
+      <p>
+        Comptes ${u.comptes} ·
+        Favoris ${u.favoris} ·
+        Commentaires ${u.commentaires} ·
+        Lectures ${u.lectures}
+      </p>
+
+      ${u.top.map(t =>
+        `<p class="tiny">${esc(t.title)} : ${t.n}</p>`
+      ).join('')}
+
+    </div>
+
+    ${owner ? `
+
+      <form class="admin-panel" id="set">
+
+        <h3>Paramètres</h3>
+
+        <input
+          class="field"
+          name="announcement"
+          placeholder="Annonce"
+          value="${esc(s.announcement)}"
+        >
+
+        <select class="field" name="registration">
+
+          <option value="open">Inscriptions ouvertes</option>
+
+          <option
+            value="closed"
+            ${s.registration === 'closed' ? 'selected' : ''}
+          >
+            Inscriptions fermées
+          </option>
+
+        </select>
+
+        <button class="btn">Enregistrer</button>
+
+      </form>
+
+      <form class="admin-panel" id="reset">
+
+        <h3>Mot de passe oublié</h3>
+
+        <input
+          class="field"
+          name="id"
+          type="number"
+          placeholder="N° du compte (voir Utilisateurs)"
+          required
+        >
+
+        <button class="btn">
+          Créer un mot de passe temporaire
+        </button>
+
+      </form>
+
+    ` : ''}`
+  );
 
   if (!owner) return;
 
-  $('#set').onsubmit = e => { e.preventDefault(); run(send('/api/owner/settings', 'PUT', Object.fromEntries(new FormData(e.target))).then(() => alert('Enregistré'))); };
+  $('#set').onsubmit = e => {
 
-  $('#reset').onsubmit = e => { e.preventDefault(); run(send(`/api/owner/users/${Number(new FormData(e.target).get('id'))}/reset`, 'POST').then(r => prompt('Mot de passe temporaire à transmettre :', r.password))); };
+    e.preventDefault();
+
+    run(
+      send(
+        '/api/owner/settings',
+        'PUT',
+        Object.fromEntries(new FormData(e.target))
+      ).then(() => alert('Enregistré'))
+    );
+
+  };
+
+  $('#reset').onsubmit = e => {
+
+    e.preventDefault();
+
+    run(
+      send(
+        `/api/owner/users/${Number(new FormData(e.target).get('id'))}/reset`,
+        'POST'
+      ).then(r =>
+        prompt(
+          'Mot de passe temporaire à transmettre :',
+          r.password
+        )
+      )
+    );
+
+  };
+
 };
 
-api('/api/settings').then(s => { if (s.announcement) $('#home').insertAdjacentHTML('afterbegin', `<div class="wrap" style="padding-top:14px"><div class="admin-panel">${esc(s.announcement)}</div></div>`); });
+// ===== ANNONCE DU SITE =====
 
-$('#authForm').insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" id="forgot">Mot de passe oublié</button>');
+api('/api/settings').then(s => {
 
-$('#forgot').onclick = () => run(send('/api/forgot', 'POST', { email: $('#email').value }).then(() => alert('Si ce compte existe, un e-mail a été envoyé.')));
+  if (s.announcement) {
 
-const token = location.hash.startsWith('#reset=') && location.hash.slice(7);
+    $('#home').insertAdjacentHTML(
+      'afterbegin',
+      `<div class="wrap" style="padding-top:14px">
+        <div class="admin-panel">${esc(s.announcement)}</div>
+      </div>`
+    );
+
+  }
+
+});
+
+// ===== MOT DE PASSE OUBLIÉ =====
+
+$('#authForm').insertAdjacentHTML(
+  'beforeend',
+  '<button type="button" class="btn ghost" id="forgot">Mot de passe oublié</button>'
+);
+
+$('#forgot').onclick = () => run(
+
+  send(
+    '/api/forgot',
+    'POST',
+    { email: $('#email').value }
+  ).then(() =>
+    alert('Si ce compte existe, un e-mail a été envoyé.')
+  )
+
+);
+
+// ===== RÉINITIALISATION DU MOT DE PASSE =====
+
+const token =
+  location.hash.startsWith('#reset=') &&
+  location.hash.slice(7);
 
 if (token) {
+
   history.replaceState(null, '', '/');
-  $('#detailContent').innerHTML = '<h2>Nouveau mot de passe</h2><form id="rs"><input class="field" type="password" name="password" minlength="10" required><button class="btn">Valider</button></form>';
+
+  $('#detailContent').innerHTML = `
+
+    <h2>Nouveau mot de passe</h2>
+
+    <form id="rs">
+
+      <input
+        class="field"
+        type="password"
+        name="password"
+        minlength="10"
+        required
+      >
+
+      <button class="btn">Valider</button>
+
+    </form>
+
+  `;
+
   $('#detailModal').classList.add('show');
-  $('#rs').onsubmit = e => { e.preventDefault(); run(send('/api/reset', 'POST', { token, password: e.target.password.value }).then(() => { closeDetail(); openAuth(); })); };
+
+  $('#rs').onsubmit = e => {
+
+    e.preventDefault();
+
+    run(
+      send(
+        '/api/reset',
+        'POST',
+        {
+          token,
+          password: e.target.password.value
+        }
+      ).then(() => {
+
+        closeDetail();
+        openAuth();
+
+      })
+    );
+
+  };
+
 }
 
 // ===== SPLASH SCREEN SPELBOX =====
-// Utilise le splash déjà présent dans index.html : #spelbox-splash.
-// La classe CSS existante .is-hidden déclenche le fondu de sortie.
+
 (() => {
+
   const splash = document.getElementById('spelbox-splash');
 
   if (!splash || splash.dataset.spelboxController === '1') return;
 
   splash.dataset.spelboxController = '1';
+
   let finished = false;
 
   function closeSplash() {
+
     if (finished) return;
+
     finished = true;
 
     splash.classList.add('is-hidden');
@@ -1170,21 +1665,31 @@ if (token) {
     window.setTimeout(() => {
       splash.remove();
     }, 700);
+
   }
 
-  // Respecter les préférences de réduction des animations.
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+
     closeSplash();
     return;
+
   }
 
-  // Fermeture automatique après 4 secondes maximum.
   const timer = window.setTimeout(closeSplash, 4000);
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      window.clearTimeout(timer);
-      closeSplash();
-    }
-  }, { once: true });
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+
+      if (document.hidden) {
+
+        window.clearTimeout(timer);
+        closeSplash();
+
+      }
+
+    },
+    { once: true }
+  );
+
 })();
