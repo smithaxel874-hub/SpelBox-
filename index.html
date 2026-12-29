@@ -3,68 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101116">
-<meta name="description" content="SpelBox — Films, séries, animes, musique et galeries.">
+<meta name="theme-color" content="#090b12">
+<meta name="description" content="SB — Films, séries, animes, musique et galeries.">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>SpelBox | Accueil</title>
+<title>SB | Accueil</title>
 <style>
-:root{--bg:#101116;--panel:#191a20;--panel2:#24252d;--text:#f7f7fa;--muted:#a0a1aa;--accent:#18d99a;--line:#ffffff12}
+:root{--bg:#101116;--panel:#191a20;--panel2:#24252d;--text:#f7f7fa;--muted:#b2b3bd;--accent:#18d99a;--line:#ffffff14}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:85px}
 body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;overflow-x:hidden;padding-bottom:145px}
 button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.hidden{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .wrap{width:min(1450px,96%);margin:auto}
 
-/* HEADER */
 .top{position:sticky;top:0;z-index:50;background:#101116f5;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .nav{max-width:1450px;min-height:68px;margin:auto;padding:8px 2%;display:flex;align-items:center;gap:15px}
-.logo{font-size:26px;font-weight:950;letter-spacing:-1.5px;white-space:nowrap}.logo span{color:var(--accent)}
+.logo{font-size:26px;font-weight:950;letter-spacing:-1px;white-space:nowrap}.logo span{color:var(--accent)}
 .search-wrap{display:flex;align-items:center;gap:8px;flex:1;max-width:660px;margin-left:auto;background:#292a30;border-radius:9px;padding:0 12px;min-width:0}
-.search-icon{font-size:20px;color:#d4d5d9}.search{width:100%;min-width:0;height:42px;background:transparent;border:0;color:white;outline:none}.search::placeholder{color:#c1c1c7}
+.search-icon{font-size:20px;color:#d4d5d9}.search{width:100%;min-width:0;height:42px;background:transparent;border:0;color:white;outline:none}.search::placeholder{color:#c7c7ce}
 .search-btn{height:40px;border:0;background:transparent;color:var(--accent);font-weight:800;padding:0 6px;white-space:nowrap}
 .account-btn{width:42px;height:42px;border:0;border-radius:50%;background:var(--accent);color:#07150f;font-size:19px;font-weight:900;flex:none}
-.links{display:flex;align-items:center;gap:20px;white-space:nowrap}.links a{font-weight:750;color:#bfc0c7}.links a.active,.links a:hover{color:white}
+.links{display:flex;align-items:center;gap:20px;white-space:nowrap}.links a{font-weight:750;color:#d0d1d8}.links a.active,.links a:hover{color:white}
 
-/* HERO & SECTIONS */
-.hero{min-height:180px;margin:12px auto 0;width:min(1450px,96%);border-radius:13px;overflow:hidden;display:flex;align-items:end;padding:24px;background:linear-gradient(90deg,#101116 0%,#101116a8 45%,#10111620),radial-gradient(ellipse at 78% 35%,#1b876c,#223b42 38%,#171923 76%)}
-.hero-content{max-width:680px}.hero-tag{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:900}.hero h1{font-size:clamp(24px,4vw,42px);margin:8px 0}.hero p{color:#d0d0d6;font-size:13px;line-height:1.55;max-width:530px}
+.hero{min-height:180px;margin:12px auto 0;width:min(1450px,96%);border-radius:13px;overflow:hidden;display:flex;align-items:end;padding:24px;background:linear-gradient(90deg,#101116 0%,#101116b8 48%,#10111630),radial-gradient(ellipse at 78% 35%,#1b876c,#223b42 38%,#171923 76%)}
+.hero-content{max-width:680px}.hero-tag{font-size:10px;letter-spacing:2px;color:var(--accent);font-weight:900}.hero h1{font-size:clamp(24px,4vw,42px);margin:8px 0}.hero p{color:#e2e2e8;font-size:13px;line-height:1.55;max-width:530px}
 .content{padding-top:12px;padding-bottom:42px}.shelf{margin:22px 0 28px;min-width:0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.section-head h2{font-size:21px;letter-spacing:-.4px}.see-all{color:var(--muted);font-size:13px;white-space:nowrap}
 .tabs{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;margin-bottom:5px}.tabs::-webkit-scrollbar,.shelf-track::-webkit-scrollbar{display:none}
-.tab{flex:none;border:1px solid transparent;border-radius:22px;background:#22232a;color:#c9c9d0;padding:9px 15px;font-size:13px;font-weight:700;white-space:nowrap}.tab.active{background:#173d34;color:#eafff7;border-color:#1b8b68}
+.tab{flex:none;border:1px solid transparent;border-radius:22px;background:#22232a;color:#d6d6dd;padding:9px 15px;font-size:13px;font-weight:700;white-space:nowrap}.tab.active{background:#173d34;color:#eafff7;border-color:#1b8b68}
 
-/* CARTES */
 .shelf-track{display:flex;gap:12px;overflow-x:auto;padding:3px 1px 12px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .tile{position:relative;flex:0 0 155px;min-width:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:9px;cursor:pointer;scroll-snap-align:start;transition:transform .18s,border-color .18s}
 .tile:hover{transform:translateY(-3px);border-color:#26bd8e}
 .poster{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:linear-gradient(145deg,#30343b,#15171c)}
 .poster.square{aspect-ratio:1/1}
 .tile-info{padding:8px 9px 10px}.tile-title{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile-meta{font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rank{position:absolute;top:7px;left:7px;z-index:2;min-width:25px;height:25px;padding:0 6px;display:grid;place-items:center;border-radius:5px;background:#f02d8c;color:white;font-size:12px;font-weight:900}
-.lang{position:absolute;top:7px;right:6px;z-index:2;background:#17191bdc;color:white;padding:4px 6px;border-radius:4px;font-size:10px;font-weight:700}
+.rank{position:absolute;top:7px;left:7px;z-index:2;min-width:25px;height:25px;padding:0 6px;display:grid;place-items:center;border-radius:5px;background:#d61f77;color:white;font-size:12px;font-weight:900}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
 .empty{width:100%;padding:30px 16px;text-align:center;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:12px}
 
-/* GALERIE IMAGES */
 .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
 .gallery-item{border-radius:9px;overflow:hidden;aspect-ratio:16/10;background:var(--panel);cursor:zoom-in;border:1px solid var(--line)}
 .gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
 .gallery-item:hover img{transform:scale(1.04)}
 
-/* FORMULAIRES & BOUTONS */
 .field{min-width:120px;padding:11px 13px;color:white;background:var(--panel2);border:1px solid var(--line);border-radius:9px;outline:none;width:100%}
-.btn{min-height:40px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:8px;background:var(--accent);color:#07150f;font-weight:800}.btn.secondary{background:#30313a;color:white}.btn.ghost{background:#ffffff14;color:white}.btn.danger{background:#a72f40;color:white}
+.btn{min-height:40px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:8px;background:var(--accent);color:#07150f;font-weight:800}.btn.secondary{background:#30313a;color:white}.btn.ghost{background:#ffffff16;color:white}.btn.danger{background:#b53346;color:white}
 
-/* ADMIN & MODALS */
 #admin{min-height:70vh;padding-top:28px;padding-bottom:80px}.admin-panel{padding:17px;margin:13px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px}.admin-panel h3{margin-bottom:12px}.admin-panel .field{margin:6px 0}
 .rowline{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.grow{flex:1;min-width:0}.muted,.tiny{color:var(--muted)}.tiny{font-size:12px}
-.infos{padding:30px 0 45px;border-top:1px solid var(--line);color:var(--muted);line-height:1.7}.footer{padding:22px 12px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:11px}
+.footer{padding:22px 12px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:12px}
+.footer a{text-decoration:underline;margin:0 6px}
 
-.modal{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:14px;background:#000d;backdrop-filter:blur(8px)}.modal.show{display:flex}.modal-box{position:relative;width:min(680px,100%);max-height:90vh;overflow:auto;padding:24px;background:#191a22;border:1px solid var(--line);border-radius:15px}.modal-box h2{margin:4px 35px 15px 0}.close{position:absolute;top:10px;right:14px;color:white;background:none;border:0;font-size:28px}.form-group{margin:13px 0}.form-group label{display:block;margin-bottom:6px;color:#ccc;font-size:13px}.form-group input,.form-group select{width:100%;padding:12px;color:white;background:#292a32;border:1px solid var(--line);border-radius:8px}.error{color:#ff8994;font-size:13px;margin:10px 0}
+.modal{display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;padding:14px;background:#000d;backdrop-filter:blur(8px)}.modal.show{display:flex}.modal-box{position:relative;width:min(680px,100%);max-height:90vh;overflow:auto;padding:24px;background:#191a22;border:1px solid var(--line);border-radius:15px}.modal-box h2{margin:4px 35px 15px 0}.close{position:absolute;top:10px;right:14px;color:white;background:none;border:0;font-size:28px}.form-group{margin:13px 0}.form-group label{display:block;margin-bottom:6px;color:#d6d6de;font-size:13px}.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;color:white;background:#292a32;border:1px solid var(--line);border-radius:8px}.error{color:#ff99a3;font-size:13px;margin:10px 0}
 
-/* LIGHTBOX */
 #lightbox{display:none;position:fixed;inset:0;z-index:150;background:#000e;align-items:center;justify-content:center;padding:16px}#lightbox.show{display:flex}#lightbox img{max-width:95vw;max-height:88vh;border-radius:10px;object-fit:contain}#lightbox .close{top:16px;right:22px;font-size:34px}
 
-/* MINI-PLAYER PERSISTANT (VIDÉO & MUSIQUE) */
 #globalPlayer{position:fixed;left:0;right:0;bottom:68px;z-index:90;background:#15161ef7;backdrop-filter:blur(16px);border-top:1px solid #18d99a44;padding:8px 14px;display:flex;align-items:center;gap:12px;transform:translateY(120%);transition:transform .25s ease}
 #globalPlayer.active{transform:translateY(0)}
 #globalPlayer.expanded{top:0;bottom:0;flex-direction:column;justify-content:center;padding:24px;z-index:120}
@@ -81,33 +74,31 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
 .gp-progress{position:absolute;top:0;left:0;right:0;height:3px;background:#ffffff15;cursor:pointer}
 .gp-progress-bar{height:100%;width:0%;background:var(--accent)}
 
-/* BOTTOM NAV */
 .bottom-nav{position:fixed;z-index:95;left:0;right:0;bottom:0;height:68px;display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom);background:#191a20f5;backdrop-filter:blur(15px);border-top:1px solid var(--line)}
-.bottom-nav a{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#aaaeb8;font-size:10px}.bottom-nav a span:first-child{font-size:20px}.bottom-nav a.active{color:var(--accent)}
+.bottom-nav a{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#b8bcc6;font-size:10px}.bottom-nav a span:first-child{font-size:20px}.bottom-nav a.active{color:var(--accent)}
 
 @media(min-width:1000px){.tile{flex-basis:175px}.hero{min-height:220px}}
-@media(max-width:760px){.links{display:none}.nav{gap:8px}.logo{font-size:21px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{flex-basis:132px}}
+@media(max-width:760px){.links{display:none}.nav{gap:8px}.logo{font-size:22px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{flex-basis:132px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
-/* SPLASH */
-#spelbox-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#10392f 0%,#071711 42%,#050807 100%);transition:opacity .5s ease,visibility .5s ease}
-#spelbox-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-.splash-mark{width:64px;height:64px;margin:0 auto 18px;display:grid;place-items:center;border:1px solid #38f5b77a;border-radius:16px;color:#66ffd0;font-size:26px;font-weight:950}
-.splash-name{font-size:clamp(34px,9vw,54px);font-weight:950;letter-spacing:4px;color:#f0fff9;text-align:center}
+#sb-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#10392f 0%,#071711 42%,#050807 100%);transition:opacity .5s ease,visibility .5s ease}
+#sb-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.splash-mark{width:64px;height:64px;margin:0 auto 14px;display:grid;place-items:center;border:1px solid #38f5b77a;border-radius:16px;color:#66ffd0;font-size:26px;font-weight:950}
+.splash-name{font-size:clamp(38px,10vw,60px);font-weight:950;letter-spacing:6px;color:#f0fff9;text-align:center}
 </style>
 </head>
 <body>
 
-<div id="spelbox-splash" role="status" aria-label="Chargement de SpelBox">
+<div id="sb-splash" role="status" aria-label="Chargement de SB">
   <div>
     <div class="splash-mark">SB</div>
-    <div class="splash-name">SPELBOX</div>
+    <div class="splash-name">SB</div>
   </div>
 </div>
 
 <header class="top">
-  <nav class="nav">
-    <a href="#home" class="logo">Spel<span>Box</span></a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="#home" class="logo">S<span>B</span></a>
     <div class="links">
       <a href="#home" class="active">Accueil</a>
       <a href="#catalogue" data-nav-kind="film">Films</a>
@@ -116,8 +107,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
       <a href="#catalogue" data-nav-kind="image">Images</a>
     </div>
     <div class="search-wrap">
-      <span class="search-icon">⌕</span>
-      <input id="search" class="search" type="search" placeholder="Film, anime, musique, image...">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="search" class="search" type="search" placeholder="Film, anime, musique, image..." aria-label="Rechercher">
       <button id="searchBtn" class="search-btn">Chercher</button>
     </div>
     <button id="accountBtn" class="account-btn" aria-label="Compte">↑</button>
@@ -126,7 +117,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
 
 <section class="hero" id="home">
   <div class="hero-content">
-    <span class="hero-tag">SPELBOX MULTIMÉDIA</span>
+    <span class="hero-tag">SB MULTIMÉDIA</span>
     <h1>Vidéos, Musique &amp; Galeries.</h1>
     <p>Un seul lecteur persistant pour vos films, séries, animes et bandes originales.</p>
   </div>
@@ -139,7 +130,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
       <h2>Tout le catalogue</h2>
       <span id="resultCount" class="see-all">Chargement...</span>
     </div>
-    <div class="tabs" id="catalogTabs">
+    <div class="tabs" id="catalogTabs" role="tablist">
       <button class="tab active" data-kind="">Tout</button>
       <button class="tab" data-kind="anime">Anime</button>
       <button class="tab" data-kind="film">Films</button>
@@ -156,15 +147,17 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
 
 <main id="admin" class="wrap hidden">
   <div class="section-head">
-    <h2>Administration SpelBox</h2>
+    <h2>Administration SB</h2>
     <button id="backBtn" class="btn secondary">← Retour</button>
   </div>
   <div id="adminContent"></div>
 </main>
 
-<footer class="footer">© 2026 SpelBox — Plateforme multimédia.</footer>
+<footer class="footer">
+  © 2026 SB — Sources autorisées.
+  <a href="#" id="openDmca">DMCA / Retrait</a>
+</footer>
 
-<!-- LECTEUR GLOBAL PERSISTANT (VIDÉO + MUSIQUE) -->
 <div id="globalPlayer" aria-label="Lecteur multimédia">
   <div class="gp-progress" id="gpProgress"><div class="gp-progress-bar" id="gpBar"></div></div>
   <div class="gp-media" id="gpMedia">
@@ -173,27 +166,27 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
   </div>
   <div class="gp-info">
     <div class="gp-title" id="gpTitle">Aucun média</div>
-    <div class="gp-sub" id="gpSub">SpelBox Player</div>
+    <div class="gp-sub" id="gpSub">SB Player</div>
   </div>
   <div class="gp-controls">
-    <button class="gp-btn" id="gpPrev" title="Précédent">⏮</button>
-    <button class="gp-btn primary" id="gpToggle" title="Lecture/Pause">▶</button>
-    <button class="gp-btn" id="gpNext" title="Suivant">⏭</button>
-    <button class="gp-btn" id="gpExpand" title="Agrandir/Réduire">⤢</button>
-    <button class="gp-btn" id="gpClose" title="Fermer">✕</button>
+    <button class="gp-btn" id="gpPrev" title="Précédent" aria-label="Précédent">⏮</button>
+    <button class="gp-btn primary" id="gpToggle" title="Lecture/Pause" aria-label="Lecture ou pause">▶</button>
+    <button class="gp-btn" id="gpNext" title="Suivant" aria-label="Suivant">⏭</button>
+    <button class="gp-btn" id="gpExpand" title="Agrandir/Réduire" aria-label="Agrandir ou réduire">⤢</button>
+    <button class="gp-btn" id="gpClose" title="Fermer" aria-label="Fermer">✕</button>
   </div>
 </div>
 
-<nav class="bottom-nav">
+<nav class="bottom-nav" aria-label="Navigation mobile">
   <a href="#home" class="active"><span>⌂</span><span>Accueil</span></a>
   <a href="#catalogue" data-nav-kind="musique"><span>♫</span><span>Musique</span></a>
   <a href="#catalogue" data-go="favorites"><span>♡</span><span>Favoris</span></a>
   <a href="#catalogue" data-go="history"><span>◷</span><span>Historique</span></a>
 </nav>
 
-<div id="authModal" class="modal">
+<div id="authModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="modal-box">
-    <button class="close" data-close="authModal">×</button>
+    <button class="close" data-close="authModal" aria-label="Fermer">×</button>
     <h2 id="authTitle">Connexion</h2>
     <div class="tabs">
       <button class="btn secondary" data-mode="login">Connexion</button>
@@ -209,15 +202,28 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
   </div>
 </div>
 
-<div id="detailModal" class="modal">
+<div id="detailModal" class="modal" role="dialog" aria-modal="true">
   <div class="modal-box">
-    <button class="close" data-close="detailModal">×</button>
+    <button class="close" data-close="detailModal" aria-label="Fermer">×</button>
     <div id="detailContent"></div>
   </div>
 </div>
 
-<div id="lightbox" role="dialog" aria-label="Aperçu image">
-  <button class="close" id="closeLightbox">×</button>
+<div id="dmcaModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="dmcaTitle">
+  <div class="modal-box">
+    <button class="close" data-close="dmcaModal" aria-label="Fermer">×</button>
+    <h2 id="dmcaTitle">Demande de retrait (DMCA)</h2>
+    <form id="dmcaForm">
+      <div class="form-group"><label for="dmcaEmail">Votre e-mail</label><input id="dmcaEmail" name="email" type="email" required></div>
+      <div class="form-group"><label for="dmcaAnime">N° du contenu (optionnel)</label><input id="dmcaAnime" name="anime_id" type="number"></div>
+      <div class="form-group"><label for="dmcaReason">Motif / Preuve de droits</label><textarea id="dmcaReason" name="reason" rows="4" required minlength="10"></textarea></div>
+      <button class="btn" type="submit">Envoyer</button>
+    </form>
+  </div>
+</div>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu image">
+  <button class="close" id="closeLightbox" aria-label="Fermer">×</button>
   <img id="lightboxImg" src="" alt="">
 </div>
 
