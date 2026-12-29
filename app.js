@@ -1,4 +1,3 @@
-
 /* SpelBox — interface d'accueil, catalogue et fonctions utilisateur */
 
 let kind='',genre='',year='',hls;
@@ -19,7 +18,7 @@ function card(item,index=0){
   const french=/fran[cç]ais|french|vf/.test(label);
 
   return `<article class="tile" data-id="${esc(item.id)}">
-    ${poster(item.poster)}
+    ${poster(item.poster,item)}
     ${index<99?`<span class="rank">${index+1}</span>`:''}
     ${french?'<span class="lang">En français</span>':''}
     <div class="tile-info">
@@ -151,6 +150,7 @@ function installTrendCarousel(){
     }
 
     @media(max-width:600px){
+
       .spel-hero-card{
         flex-basis:210px;
         height:315px;
@@ -159,6 +159,7 @@ function installTrendCarousel(){
       .spel-hero{
         margin-bottom:20px;
       }
+
     }
 
     @media(prefers-reduced-motion:reduce){
@@ -187,7 +188,7 @@ function trendCarousel(items){
     <article class="spel-hero-card" data-id="${esc(x.id)}">
 
       <div class="spel-hero-poster">
-        ${poster(x.poster)}
+        ${poster(x.poster,x)}
       </div>
 
       <div class="spel-hero-overlay">
@@ -215,8 +216,11 @@ function trendCarousel(items){
     <section class="spel-hero">
 
       <div class="spel-hero-head">
+
         <h2>À la une sur SpelBox</h2>
+
         <span>FILMS · SÉRIES · ANIMES</span>
+
       </div>
 
       <div class="spel-hero-window" id="spelHeroWindow">
@@ -245,25 +249,32 @@ function shelf(title,items,id,tabNames=[]){
   return `<section class="shelf" id="${id}">
 
     <div class="section-head">
+
       <h2>${title}</h2>
+
       <a class="see-all" href="#allResults" data-show-all>
         Tout ›
       </a>
+
     </div>
 
     ${tabNames.length?`
       <div class="tabs">
+
         ${tabNames.map((t,i)=>`
           <button class="tab ${i===0?'active':''}"
                   data-shelf-tab="${esc(t)}">
             ${esc(t)}
           </button>
         `).join('')}
+
       </div>
     `:''}
 
     <div class="shelf-track">
+
       ${items.slice(0,16).map((x,i)=>card(x,i)).join('')}
+
     </div>
 
   </section>`;
@@ -358,7 +369,6 @@ function renderHome(items){
         track.innerHTML=source.slice(0,16)
           .map((x,i)=>card(x,i)).join('');
       }
-
     })
   );
 
@@ -367,10 +377,7 @@ function renderHome(items){
       behavior:'smooth'
     })
   );
-
-}
-
-// ===== CHARGEMENT DU CATALOGUE =====
+}// ===== CHARGEMENT DU CATALOGUE =====
 
 async function load(reset=true){
 
@@ -388,6 +395,8 @@ async function load(reset=true){
 
     const items=await api('/api/anime?'+params);
 
+    // La synchronisation distante démarre au lancement du serveur.
+    // On retente quelques fois si le premier chargement arrive trop tôt.
     if(!items.length && reset && currentView==='home' && !query && !kind && !genre && !year && catalogRetry<8){
       catalogRetry++;
       $('#catalog').innerHTML='<div class="empty">Le catalogue se synchronise… Actualisation automatique.</div>';
@@ -429,7 +438,6 @@ async function load(reset=true){
         'hidden',
         items.length<24
       );
-
     }
 
     $('#moreBtn').classList.toggle(
@@ -441,9 +449,7 @@ async function load(reset=true){
 
     $('#catalog').innerHTML=
       `<div class="empty">${esc(e.message)}</div>`;
-
   }
-
 }
 
 // ===== FILTRES =====
@@ -472,7 +478,6 @@ function applyFilter(k='',g=''){
     behavior:'smooth',
     block:'start'
   });
-
 }
 
 // ===== RECHERCHE =====
@@ -489,7 +494,6 @@ $('#search').addEventListener('input',e=>{
     ()=>load(true),
     280
   );
-
 });
 
 $('#searchBtn').addEventListener('click',()=>{
@@ -499,7 +503,6 @@ $('#searchBtn').addEventListener('click',()=>{
   currentView=query?'results':'home';
 
   load(true);
-
 });
 
 $('#search').addEventListener('keydown',e=>{
@@ -511,9 +514,7 @@ $('#search').addEventListener('keydown',e=>{
     currentView=query?'results':'home';
 
     load(true);
-
   }
-
 });
 
 // ===== PAGINATION =====
@@ -523,7 +524,6 @@ $('#moreBtn').addEventListener('click',()=>{
   page++;
 
   load(false);
-
 });
 
 // ===== NAVIGATION CATÉGORIES =====
@@ -589,40 +589,19 @@ document.querySelectorAll('[data-go]').forEach(l=>
       });
 
     })());
-
   })
 );
 
 // ===== FERMETURE DES FICHES =====
+// La fermeture de la fiche ne détruit plus le lecteur vidéo/audio.
 
 function closeDetail(){
-
-  hls?.destroy();
-
-  hls=null;
-
-  const p=$('#detailContent').querySelector('video');
-
-  if(p){
-
-    p.pause();
-
-    p.removeAttribute('src');
-
-    p.load();
-
-  }
-
   $('#detailContent').innerHTML='';
-
   $('#detailModal').classList.remove('show');
-
 }
 
 $('#detailModal').addEventListener('click',e=>{
-
   if(e.target.id==='detailModal')closeDetail();
-
 });
 
 // ===== OUVERTURE DES FICHES =====
@@ -655,7 +634,7 @@ document.addEventListener('click',e=>{
       </p>
 
       <div style="max-width:170px;margin:12px 0">
-        ${poster(a.poster)}
+        ${poster(a.poster,a)}
       </div>
 
       <p>
@@ -687,8 +666,16 @@ document.addEventListener('click',e=>{
 
       </div>
 
-      <video id="player" controls playsinline hidden></video>
+      ${Array.isArray(a.musicTracks)&&a.musicTracks.length?`
+        <section class="shelf" style="margin-top:18px">
+          <h3>Musique · OST et albums</h3>
+          ${a.musicTracks.map((m,i)=>`<button class="btn secondary" data-music="${i}" style="margin:5px 4px 0 0">♫ ${esc(m.title||m.label||'Piste '+(i+1))}</button>`).join('')}
+        </section>`:''}
 
+      ${Array.isArray(a.images)&&a.images.length?`
+        <section style="margin-top:18px"><h3>Galerie d’images</h3>
+          <div class="gallery-grid">${a.images.map((im,i)=>`<img class="gallery-thumb" loading="lazy" decoding="async" width="480" height="300" src="${esc(typeof im==='string'?im:(im.thumbnail||im.thumb||im.url||''))}" data-image="${esc(typeof im==='string'?im:(im.original||im.url||''))}" alt="${esc(typeof im==='string'?a.title:(im.alt||a.title+' — image '+(i+1)))}">`).join('')}</div>
+        </section>`:''}
     `;
 
     $('#detailModal').classList.add('show');
@@ -712,7 +699,6 @@ document.addEventListener('click',e=>{
         </details>
 
       `);
-
     }
 
     if(me&&me.role!=='USER'){
@@ -721,7 +707,6 @@ document.addEventListener('click',e=>{
         'beforeend',
         '<button class="btn secondary" id="imp">Importer les titres d’épisodes</button>'
       );
-
     }
 
     if($('#imp')){
@@ -730,7 +715,6 @@ document.addEventListener('click',e=>{
         send('/api/admin/episodes/'+id,'POST')
           .then(r=>alert(r.count+' épisodes importés'))
       );
-
     }
 
     await comments(id).catch(()=>{});
@@ -753,34 +737,247 @@ document.addEventListener('click',e=>{
         b.onclick=()=>run(
           play(videos[Number(b.dataset.v)])
         );
-
       });
 
+    const musicTracks=Array.isArray(a.musicTracks)?a.musicTracks:[];
+
+    document.querySelectorAll('#detailContent [data-music]').forEach(b=>{
+      b.onclick=()=>playMusic(musicTracks,Number(b.dataset.music));
+    });
+
+    document.querySelectorAll('#detailContent [data-image]').forEach(img=>{
+      img.onclick=()=>openImage(img.dataset.image,img.alt);
+    });
+
   })());
-
 });
+// ===== LECTEUR VIDÉO PERSISTANT — HLS / REPRISE / SOUS-TITRES =====
 
-// ===== LECTEUR VIDÉO =====
+let activeVideo=null;
+let videoLastSaved=-1;
+let hlsRecoveries=0;
+
+function setSelectOptions(select,items,firstLabel){
+  if(!select)return;
+
+  select.innerHTML=`<option value="-1">${firstLabel}</option>`+
+    items.map((x,i)=>`<option value="${i}">${esc(x.name||x.label||x.lang||('Piste '+(i+1)))}</option>`).join('');
+}
+
+function addVideoTracks(v,el){
+
+  [...el.querySelectorAll('track')].forEach(t=>t.remove());
+
+  (Array.isArray(v.subtitles)?v.subtitles:[]).forEach((t,i)=>{
+
+    if(!t?.url)return;
+
+    const node=document.createElement('track');
+
+    node.kind='subtitles';
+    node.label=t.label||t.lang||`Sous-titres ${i+1}`;
+    node.srclang=t.lang||'fr';
+    node.src=t.url;
+    node.default=!!t.default;
+
+    el.appendChild(node);
+  });
+
+  const sub=$('#videoSubtitle');
+
+  setSelectOptions(
+    sub,
+    (v.subtitles||[]).filter(t=>t?.url),
+    'Sous-titres désactivés'
+  );
+
+  sub.onchange=()=>{
+    [...el.textTracks].forEach((t,i)=>
+      t.mode=(Number(sub.value)===i?'showing':'disabled')
+    );
+  };
+}
+
+function saveVideoProgress(force=false){
+
+  const el=$('#videoPlayer'),v=activeVideo;
+
+  if(!el||!v?.id||!Number.isFinite(el.currentTime))return;
+
+  const seconds=Math.floor(el.currentTime);
+
+  if(seconds<0||(!force&&Math.abs(seconds-videoLastSaved)<10))return;
+
+  videoLastSaved=seconds;
+
+  const payload=JSON.stringify({seconds});
+
+  if(force&&navigator.sendBeacon&&v.progressBeaconUrl){
+
+    // Utiliser une URL beacon uniquement si le serveur l’a explicitement fournie.
+    navigator.sendBeacon(
+      v.progressBeaconUrl,
+      new Blob([payload],{type:'application/json'})
+    );
+
+  }else if(force){
+
+    // L’API existante utilise PUT : keepalive préserve cette méthode au pagehide.
+    fetch('/api/progress/'+encodeURIComponent(v.id),{
+      method:'PUT',
+      credentials:'same-origin',
+      keepalive:true,
+      headers:{'Content-Type':'application/json'},
+      body:payload
+    }).catch(()=>{});
+
+  }else{
+
+    send(
+      '/api/progress/'+encodeURIComponent(v.id),
+      'PUT',
+      {seconds}
+    ).catch(()=>{});
+  }
+}
+
+function updateVideoQuality(){
+
+  const q=$('#videoQuality');
+
+  if(!q)return;
+
+  if(!hls){
+    q.innerHTML='<option value="-1">Qualité auto</option>';
+    return;
+  }
+
+  const levels=hls.levels||[];
+
+  q.innerHTML='<option value="-1">Qualité auto</option>'+levels.map((l,i)=>
+    `<option value="${i}">${l.height?l.height+'p':Math.round((l.bitrate||0)/1000)+' kb/s'}</option>`
+  ).join('');
+
+  q.onchange=()=>{
+    hls.currentLevel=Number(q.value);
+  };
+}
+
+function updateVideoAudio(){
+
+  const select=$('#videoAudio');
+
+  if(!select)return;
+
+  const tracks=hls?.audioTracks||[];
+
+  select.innerHTML='<option value="-1">Audio par défaut</option>'+tracks.map((t,i)=>
+    `<option value="${i}">${esc(t.name||t.lang||'Piste '+(i+1))}</option>`
+  ).join('');
+
+  select.onchange=()=>{
+    if(hls&&Number(select.value)>=0){
+      hls.audioTrack=Number(select.value);
+    }
+  };
+}
+
+function renderChapters(v){
+
+  const root=$('#videoChapters');
+
+  root.innerHTML='';
+
+  (Array.isArray(v.chapters)?v.chapters:[]).forEach(c=>{
+
+    const b=document.createElement('button');
+
+    b.type='button';
+    b.textContent=c.title||'Chapitre';
+
+    b.onclick=()=>{
+      $('#videoPlayer').currentTime=Math.max(0,Number(c.seconds)||0);
+    };
+
+    root.appendChild(b);
+  });
+
+  const intro=Number(v.introEnd||v.skipIntroUntil||0);
+
+  if(intro>0){
+
+    const b=document.createElement('button');
+
+    b.type='button';
+    b.textContent='Passer l’intro';
+
+    b.onclick=()=>{
+      $('#videoPlayer').currentTime=intro;
+    };
+
+    root.appendChild(b);
+  }
+}
+
+async function ensureHls(){
+
+  if(window.Hls)return;
+
+  await new Promise((resolve,reject)=>{
+
+    const existing=document.querySelector('script[data-spelbox-hls]');
+
+    if(existing){
+      existing.addEventListener('load',resolve,{once:true});
+      existing.addEventListener('error',reject,{once:true});
+      return;
+    }
+
+    const s=document.createElement('script');
+
+    s.dataset.spelboxHls='1';
+    s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+
+    s.onload=resolve;
+
+    s.onerror=()=>reject(
+      new Error('Impossible de charger le lecteur HLS.')
+    );
+
+    document.head.append(s);
+  });
+}
 
 async function play(v){
 
-  const el=$('#player');
+  const el=$('#videoPlayer'),dock=$('#videoDock');
 
   if(!el||!v?.url){
-
     alert('Source vidéo indisponible.');
-
     return;
-
   }
 
-  let lastSaved=-1;
-
-  el.hidden=false;
+  if(activeVideo?.id&&activeVideo.id!==v.id){
+    saveVideoProgress(true);
+  }
 
   hls?.destroy();
-
   hls=null;
+
+  activeVideo=v;
+  videoLastSaved=-1;
+  hlsRecoveries=0;
+
+  $('#videoTitle').textContent=v.label||v.title||'Lecture vidéo';
+
+  dock.classList.remove('hidden','video-collapsed');
+
+  el.pause();
+  el.removeAttribute('src');
+  el.load();
+
+  addVideoTracks(v,el);
+  renderChapters(v);
 
   el.onloadedmetadata=()=>{
 
@@ -789,85 +986,279 @@ async function play(v){
     if(resume>0&&resume<el.duration){
       el.currentTime=resume;
     }
-
   };
 
-  const save=()=>{
+  el.ontimeupdate=()=>saveVideoProgress(false);
+  el.onpause=()=>saveVideoProgress(true);
+  el.onended=()=>saveVideoProgress(true);
 
-    if(!Number.isFinite(el.currentTime))return;
+  if(v.url.split('?')[0].toLowerCase().endsWith('.m3u8')){
 
-    const seconds=Math.floor(el.currentTime);
+    try{
 
-    if(seconds<0||Math.abs(seconds-lastSaved)<10)return;
+      await ensureHls();
 
-    lastSaved=seconds;
+      if(Hls.isSupported()){
 
-    send('/api/progress/'+v.id,'PUT',{seconds}).catch(()=>{});
+        hls=new Hls({
+          enableWorker:true,
+          lowLatencyMode:false,
+          maxBufferLength:30,
+          backBufferLength:30,
+          manifestLoadingTimeOut:20000,
+          manifestLoadingMaxRetry:4,
+          levelLoadingTimeOut:20000,
+          levelLoadingMaxRetry:4,
+          fragLoadingTimeOut:30000,
+          fragLoadingMaxRetry:5
+        });
 
-  };
+        hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+          updateVideoQuality();
+          updateVideoAudio();
+          el.play().catch(()=>{});
+        });
 
-  el.ontimeupdate=save;
+        hls.on(Hls.Events.LEVEL_SWITCHED,updateVideoQuality);
+        hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,updateVideoAudio);
 
-  el.onpause=save;
+        hls.on(Hls.Events.ERROR,(_event,data)=>{
 
-  el.onended=()=>send('/api/progress/'+v.id,'PUT',{
-    seconds:Math.floor(el.duration)
-  }).catch(()=>{});
+          if(!data.fatal)return;
 
-  if(v.url.split('?')[0].endsWith('.m3u8')){
+          if(
+            data.type===Hls.ErrorTypes.NETWORK_ERROR&&
+            hlsRecoveries<2
+          ){
+            hlsRecoveries++;
+            hls.startLoad();
+            return;
+          }
 
-    if(!window.Hls){
+          if(
+            data.type===Hls.ErrorTypes.MEDIA_ERROR&&
+            hlsRecoveries<4
+          ){
+            hlsRecoveries++;
+            hls.recoverMediaError();
+            return;
+          }
 
-      await new Promise((resolve,reject)=>{
+          alert('La vidéo ne peut plus être chargée. Vérifie la connexion ou la source autorisée.');
 
-        const s=document.createElement('script');
+          saveVideoProgress(true);
+        });
 
-        s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+        hls.loadSource(v.url);
+        hls.attachMedia(el);
 
-        s.onload=resolve;
+      }else if(el.canPlayType('application/vnd.apple.mpegurl')){
 
-        s.onerror=reject;
+        el.src=v.url;
+        el.play().catch(()=>{});
 
-        document.head.append(s);
+      }else{
 
-      });
+        throw new Error(
+          'La lecture HLS n’est pas prise en charge sur cet appareil.'
+        );
+      }
 
-    }
+    }catch(err){
 
-    if(Hls.isSupported()){
-
-      hls=new Hls();
-
-      hls.loadSource(v.url);
-
-      hls.attachMedia(el);
-
-    }
-
-    else if(el.canPlayType('application/vnd.apple.mpegurl')){
-
-      el.src=v.url;
-
-    }
-
-    else{
-
-      alert('La lecture HLS n’est pas prise en charge sur cet appareil.');
-
-      return;
-
+      alert(err.message||'Erreur de lecture HLS.');
     }
 
   }else{
 
     el.src=v.url;
-
+    el.play().catch(()=>{});
   }
-
-  el.play().catch(()=>{});
-
 }
 
+$('#videoMini').onclick=()=>{
+  $('#videoDock').classList.toggle('video-collapsed');
+};
+
+$('#videoFull').onclick=()=>{
+
+  const el=$('#videoPlayer');
+
+  if(el.requestFullscreen){
+    el.requestFullscreen();
+  }else if(el.webkitEnterFullscreen){
+    el.webkitEnterFullscreen();
+  }
+};
+
+$('#videoClose').onclick=()=>{
+
+  saveVideoProgress(true);
+
+  hls?.destroy();
+  hls=null;
+
+  const el=$('#videoPlayer');
+
+  el.pause();
+  el.removeAttribute('src');
+  el.load();
+
+  activeVideo=null;
+
+  $('#videoDock').classList.add('hidden');
+};
+
+window.addEventListener('pagehide',()=>{
+  saveVideoProgress(true);
+});
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)saveVideoProgress(true);
+});
+
+// ===== MOTEUR AUDIO PERSISTANT / MEDIA SESSION =====
+
+let musicQueue=[],musicIndex=-1;
+
+const audioEl=$('#audioPlayer');
+
+function updateAudioSession(track){
+
+  if(!('mediaSession'in navigator)||!track)return;
+
+  try{
+
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:track.title||track.label||'Piste audio',
+      artist:track.artist||'SPELBOX',
+      album:track.album||'',
+      artwork:track.cover
+        ?[{src:track.cover,sizes:'512x512',type:'image/jpeg'}]
+        :[]
+    });
+
+    navigator.mediaSession.setActionHandler(
+      'play',
+      ()=>audioEl.play().catch(()=>{})
+    );
+
+    navigator.mediaSession.setActionHandler(
+      'pause',
+      ()=>audioEl.pause()
+    );
+
+    navigator.mediaSession.setActionHandler(
+      'previoustrack',
+      ()=>stepMusic(-1)
+    );
+
+    navigator.mediaSession.setActionHandler(
+      'nexttrack',
+      ()=>stepMusic(1)
+    );
+
+    navigator.mediaSession.setActionHandler(
+      'seekto',
+      d=>{
+        if(Number.isFinite(d.seekTime)){
+          audioEl.currentTime=d.seekTime;
+        }
+      }
+    );
+
+  }catch(_){}
+}
+
+function playMusic(queue,index=0){
+
+  if(!Array.isArray(queue)||!queue.length)return;
+
+  musicQueue=queue.filter(t=>t&&t.url);
+
+  musicIndex=Math.max(
+    0,
+    Math.min(index,musicQueue.length-1)
+  );
+
+  const t=musicQueue[musicIndex];
+
+  if(!t)return;
+
+  audioEl.src=t.url;
+  audioEl.load();
+
+  $('#audioTitle').textContent=
+    t.title||t.label||'Piste audio';
+
+  $('#audioArtist').textContent=
+    [t.artist,t.album].filter(Boolean).join(' · ')||'SPELBOX MUSIC';
+
+  $('#audioCover').src=t.cover||t.artwork||'';
+
+  $('#audioCover').alt=
+    'Pochette de '+(t.album||t.title||'musique');
+
+  $('#audioDock').classList.remove('hidden');
+
+  updateAudioSession(t);
+
+  audioEl.play()
+    .then(()=>$('#audioToggle').textContent='Ⅱ')
+    .catch(()=>$('#audioToggle').textContent='▶');
+}
+
+function stepMusic(delta){
+
+  if(!musicQueue.length)return;
+
+  playMusic(
+    musicQueue,
+    (musicIndex+delta+musicQueue.length)%musicQueue.length
+  );
+}
+
+$('#audioToggle').onclick=()=>{
+  audioEl.paused
+    ?audioEl.play().catch(()=>{})
+    :audioEl.pause();
+};
+
+$('#audioPrev').onclick=()=>stepMusic(-1);
+$('#audioNext').onclick=()=>stepMusic(1);
+
+audioEl.onplay=()=>$('#audioToggle').textContent='Ⅱ';
+audioEl.onpause=()=>$('#audioToggle').textContent='▶';
+audioEl.onended=()=>stepMusic(1);
+
+// ===== GALERIE / VISIONNEUSE =====
+
+function openImage(url,alt='Image SpelBox'){
+
+  if(!url)return;
+
+  $('#imageViewerImage').src=url;
+  $('#imageViewerImage').alt=alt;
+
+  $('#imageViewer').classList.add('show');
+}
+
+function closeImage(){
+
+  $('#imageViewer').classList.remove('show');
+
+  $('#imageViewerImage').removeAttribute('src');
+}
+
+$('#imageViewerClose').onclick=closeImage;
+
+$('#imageViewer').onclick=e=>{
+  if(e.target===$('#imageViewer'))closeImage();
+};
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeImage();
+});
 // ===== RAFRAÎCHISSEMENT DU COMPTE =====
 
 const baseRefresh=refreshMe;
@@ -888,7 +1279,6 @@ refreshMe=async function(){
     );
 
     $('#adminBtn').onclick=showAdmin;
-
   }
 
   if(me){
@@ -911,9 +1301,7 @@ refreshMe=async function(){
     $('#accountBtn').textContent='↑';
 
     $('#accountBtn').onclick=openAuth;
-
   }
-
 };
 
 // ===== ADMINISTRATION =====
@@ -941,10 +1329,12 @@ renderAdmin=async function(){
       ${f('title','Titre')}
 
       <select class="field" name="kind">
+
         <option value="anime">anime</option>
         <option value="film">film</option>
         <option value="serie">serie</option>
         <option value="documentaire">documentaire</option>
+
       </select>
 
       ${f('year','Année')}
@@ -1045,7 +1435,6 @@ renderAdmin=async function(){
       e.target.reset();
 
     }));
-
   };
 
   submit(
@@ -1076,233 +1465,21 @@ renderAdmin=async function(){
       ).then(renderAdmin)
     )
   );
-
-};
-
-// ===== INITIALISATION =====
-
-refreshMe().then(()=>{
-  load(true);
-  if(location.pathname==='/admin')showAdmin();
-});
-// ===== RAFRAÎCHISSEMENT DU COMPTE =====
-
-const baseRefresh=refreshMe;
-
-refreshMe=async function(){
-
-  await baseRefresh();
-
-  $('#adminBtn')?.remove();
-  $('#profileBtn')?.remove();
-
-  if(me&&me.role!=='USER'){
-
-    $('#accountBtn').insertAdjacentHTML(
-      'beforebegin',
-      '<button class="btn secondary" id="adminBtn">Admin</button>'
-    );
-
-    $('#adminBtn').onclick=showAdmin;
-
-  }
-
-  if(me){
-
-    $('#accountBtn').textContent='●';
-    $('#accountBtn').title=me.email||'Compte';
-    $('#accountBtn').onclick=()=>profile();
-
-    $('#accountBtn').insertAdjacentHTML(
-      'afterend',
-      '<button class="btn secondary" id="logoutBtn" style="display:none">Déconnexion</button>'
-    );
-
-    $('#accountBtn').ondblclick=logout;
-
-  }else{
-
-    $('#accountBtn').textContent='↑';
-    $('#accountBtn').onclick=openAuth;
-
-  }
-
-};
-
-// ===== ADMINISTRATION =====
-
-const baseAdmin=renderAdmin;
-
-renderAdmin=async function(){
-
-  $('#adminContent').innerHTML=
-    '<div class="empty">Chargement...</div>';
-
-  if(!me||me.role==='USER')return;
-
-  const users=await api('/api/admin/users');
-
-  const f=(n,p)=>
-    `<input class="field" name="${n}" placeholder="${p}">`;
-
-  $('#adminContent').innerHTML=`
-
-    <form class="admin-panel" id="add">
-
-      <h3>Ajouter un titre</h3>
-
-      ${f('title','Titre')}
-
-      <select class="field" name="kind">
-        <option value="anime">anime</option>
-        <option value="film">film</option>
-        <option value="serie">serie</option>
-        <option value="documentaire">documentaire</option>
-      </select>
-
-      ${f('year','Année')}
-      ${f('genres','Genres')}
-      ${f('poster','Affiche (https)')}
-      ${f('synopsis','Synopsis')}
-
-      <button class="btn">Ajouter</button>
-
-    </form>
-
-    <form class="admin-panel" id="edit">
-
-      <h3>Modifier ou supprimer</h3>
-
-      ${f('id','N° du titre')}
-      ${f('title','Nouveau titre')}
-      ${f('poster','Nouvelle affiche (https)')}
-      ${f('synopsis','Nouveau synopsis')}
-
-      <button class="btn" type="submit" value="PATCH">
-        Modifier
-      </button>
-
-      <button class="btn danger" type="submit" value="DELETE">
-        Supprimer
-      </button>
-
-    </form>
-
-    <form class="admin-panel" id="vid">
-
-      <h3>Ajouter une source vidéo</h3>
-
-      ${f('anime_id','N° du titre')}
-      ${f('label','Libellé')}
-      ${f('season','Saison')}
-      ${f('episode','Épisode')}
-      ${f('url','URL HLS ou MP4 (https)')}
-      ${f('licence','Justificatif de droits')}
-
-      <button class="btn">Ajouter</button>
-
-    </form>
-
-    <div class="admin-panel">
-
-      <h3>Utilisateurs</h3>
-
-      ${users.map(u=>`
-
-        <div class="rowline">
-
-          <span class="grow">
-            ${esc(u.email)} · ${u.role} · n° ${u.id}${u.active?'':' · désactivé'}
-          </span>
-
-          ${me.role==='OWNER'&&u.role!=='OWNER'?`
-
-            <button class="btn"
-                    data-u="${u.id}"
-                    data-b='${JSON.stringify({role:u.role==='ADMIN'?'USER':'ADMIN'})}'>
-
-              ${u.role==='ADMIN'?'Retirer admin':'Nommer admin'}
-
-            </button>
-
-            <button class="btn danger"
-                    data-u="${u.id}"
-                    data-b='${JSON.stringify({active:!u.active})}'>
-
-              ${u.active?'Désactiver':'Activer'}
-
-            </button>
-
-          `:''}
-
-        </div>
-
-      `).join('')}
-
-    </div>
-
-  `;
-
-  const submit=(sel,fn)=>$(sel).onsubmit=e=>{
-
-    e.preventDefault();
-
-    const d=Object.fromEntries(
-      [...new FormData(e.target)].filter(x=>x[1])
-    );
-
-    run(fn(d,e.submitter?.value).then(()=>{
-
-      alert('Enregistré');
-      e.target.reset();
-
-    }));
-
-  };
-
-  submit(
-    '#add',
-    d=>send('/api/admin/anime','POST',d)
-      .then(r=>alert('Titre n° '+r.id))
-  );
-
-  submit(
-    '#vid',
-    d=>send('/api/admin/videos','POST',d)
-  );
-
-  submit(
-    '#edit',
-    ({id,...d},m)=>
-      m==='DELETE'&&!confirm('Supprimer ce titre ?')
-        ?Promise.reject(Error('Annulé'))
-        :send('/api/admin/anime/' + Number(id), m, d)
-  );
-
-  document.querySelectorAll('[data-u]').forEach(b=>
-    b.onclick=()=>run(
-      send(
-        '/api/owner/users/'+b.dataset.u,
-        'PATCH',
-        JSON.parse(b.dataset.b)
-      ).then(renderAdmin)
-    )
-  );
-
 };
 
 refreshMe().then(()=>{
   load(true);
-  if(location.pathname==='/admin')showAdmin();
-});
 
-// ===== COMMENTAIRES =====
+  if(location.pathname==='/admin'){
+    showAdmin();
+  }
+});
 
 async function comments(id) {
 
   $('#comments')?.remove();
 
-  const list = await api('/api/comments/' + id);
+  const list=await api('/api/comments/'+id);
 
   $('#detailContent').insertAdjacentHTML(
     'beforeend',
@@ -1310,65 +1487,59 @@ async function comments(id) {
 
       <h3>Commentaires</h3>
 
-      ${list.map(c => `
+      ${list.map(c=>`
         <div class="rowline">
 
           <span class="grow">
-            <b>${esc(c.author)}</b> ${esc(c.body)}
+            <b>${esc(c.author)}</b>
+            ${esc(c.body)}
           </span>
 
-          ${me && (c.mine || me.role !== 'USER')
-            ? `<button class="btn ghost" data-del="${c.id}">✕</button>`
-            : ''
+          ${me&&(c.mine||me.role!=='USER')
+            ?`<button class="btn ghost" data-del="${c.id}">✕</button>`
+            :''
           }
 
         </div>
       `).join('')}
 
       ${me
-        ? '<form id="say"><input class="field" name="body" maxlength="1000" placeholder="Votre commentaire" required><button class="btn">Publier</button></form>'
-        : ''
+        ?'<form id="say"><input class="field" name="body" maxlength="1000" placeholder="Votre commentaire" required><button class="btn">Publier</button></form>'
+        :''
       }
 
     </div>`
   );
 
-  if (me) {
+  if(me){
 
-    $('#say').onsubmit = e => {
+    $('#say').onsubmit=e=>{
 
       e.preventDefault();
 
       run(
         send(
-          '/api/comments/' + id,
+          '/api/comments/'+id,
           'POST',
-          { body: e.target.body.value }
-        ).then(() => comments(id))
+          {body:e.target.body.value}
+        ).then(()=>comments(id))
       );
-
     };
-
   }
 
   document.querySelectorAll('[data-del]').forEach(b=>
-
-    b.onclick = () => run(
+    b.onclick=()=>run(
       send(
-        '/api/comments/' + b.dataset.del,
+        '/api/comments/'+b.dataset.del,
         'DELETE'
-      ).then(() => comments(id))
+      ).then(()=>comments(id))
     )
-
   );
-
 }
-
-// ===== PROFIL =====
 
 function profile() {
 
-  $('#detailContent').innerHTML = `
+  $('#detailContent').innerHTML=`
 
     <button class="btn ghost" id="x">✕</button>
 
@@ -1378,22 +1549,18 @@ function profile() {
 
     <form id="pw">
 
-      <input
-        class="field"
-        type="password"
-        name="current"
-        placeholder="Mot de passe actuel"
-        required
-      >
+      <input class="field"
+             type="password"
+             name="current"
+             placeholder="Mot de passe actuel"
+             required>
 
-      <input
-        class="field"
-        type="password"
-        name="password"
-        placeholder="Nouveau mot de passe"
-        minlength="10"
-        required
-      >
+      <input class="field"
+             type="password"
+             name="password"
+             placeholder="Nouveau mot de passe"
+             minlength="10"
+             required>
 
       <button class="btn">Changer</button>
 
@@ -1402,14 +1569,13 @@ function profile() {
     <p class="muted tiny">
       Mot de passe oublié : contactez le propriétaire du site.
     </p>
-
   `;
 
   $('#detailModal').classList.add('show');
 
-  $('#x').onclick = closeDetail;
+  $('#x').onclick=closeDetail;
 
-  $('#pw').onsubmit = e => {
+  $('#pw').onsubmit=e=>{
 
     e.preventDefault();
 
@@ -1418,31 +1584,25 @@ function profile() {
         '/api/password',
         'POST',
         Object.fromEntries(new FormData(e.target))
-      ).then(() => {
-
+      ).then(()=>{
         alert('Mot de passe changé');
         closeDetail();
-
       })
     );
-
   };
-
 }
 
-// ===== STATISTIQUES ET PARAMÈTRES ADMIN =====
+const adminMore=renderAdmin;
 
-const adminMore = renderAdmin;
-
-renderAdmin = async function () {
+renderAdmin=async function () {
 
   await adminMore();
 
-  if (!me || me.role === 'USER') return;
+  if(!me||me.role==='USER')return;
 
-  const u = await api('/api/admin/usage');
-  const s = await api('/api/settings');
-  const owner = me.role === 'OWNER';
+  const u=await api('/api/admin/usage');
+  const s=await api('/api/settings');
+  const owner=me.role==='OWNER';
 
   $('#adminContent').insertAdjacentHTML(
     'afterbegin',
@@ -1451,39 +1611,35 @@ renderAdmin = async function () {
       <h3>Statistiques</h3>
 
       <p>
-        Comptes ${u.comptes} ·
-        Favoris ${u.favoris} ·
-        Commentaires ${u.commentaires} ·
-        Lectures ${u.lectures}
+        Comptes ${u.comptes}
+        · Favoris ${u.favoris}
+        · Commentaires ${u.commentaires}
+        · Lectures ${u.lectures}
       </p>
 
-      ${u.top.map(t =>
+      ${u.top.map(t=>
         `<p class="tiny">${esc(t.title)} : ${t.n}</p>`
       ).join('')}
 
     </div>
 
-    ${owner ? `
+    ${owner?`
 
       <form class="admin-panel" id="set">
 
         <h3>Paramètres</h3>
 
-        <input
-          class="field"
-          name="announcement"
-          placeholder="Annonce"
-          value="${esc(s.announcement)}"
-        >
+        <input class="field"
+               name="announcement"
+               placeholder="Annonce"
+               value="${esc(s.announcement)}">
 
         <select class="field" name="registration">
 
           <option value="open">Inscriptions ouvertes</option>
 
-          <option
-            value="closed"
-            ${s.registration === 'closed' ? 'selected' : ''}
-          >
+          <option value="closed"
+            ${s.registration==='closed'?'selected':''}>
             Inscriptions fermées
           </option>
 
@@ -1497,13 +1653,11 @@ renderAdmin = async function () {
 
         <h3>Mot de passe oublié</h3>
 
-        <input
-          class="field"
-          name="id"
-          type="number"
-          placeholder="N° du compte (voir Utilisateurs)"
-          required
-        >
+        <input class="field"
+               name="id"
+               type="number"
+               placeholder="N° du compte (voir Utilisateurs)"
+               required>
 
         <button class="btn">
           Créer un mot de passe temporaire
@@ -1511,12 +1665,12 @@ renderAdmin = async function () {
 
       </form>
 
-    ` : ''}`
+    `:''}`
   );
 
-  if (!owner) return;
+  if(!owner)return;
 
-  $('#set').onsubmit = e => {
+  $('#set').onsubmit=e=>{
 
     e.preventDefault();
 
@@ -1525,12 +1679,11 @@ renderAdmin = async function () {
         '/api/owner/settings',
         'PUT',
         Object.fromEntries(new FormData(e.target))
-      ).then(() => alert('Enregistré'))
+      ).then(()=>alert('Enregistré'))
     );
-
   };
 
-  $('#reset').onsubmit = e => {
+  $('#reset').onsubmit=e=>{
 
     e.preventDefault();
 
@@ -1538,23 +1691,19 @@ renderAdmin = async function () {
       send(
         `/api/owner/users/${Number(new FormData(e.target).get('id'))}/reset`,
         'POST'
-      ).then(r =>
+      ).then(r=>
         prompt(
           'Mot de passe temporaire à transmettre :',
           r.password
         )
       )
     );
-
   };
-
 };
 
-// ===== ANNONCE DU SITE =====
+api('/api/settings').then(s=>{
 
-api('/api/settings').then(s => {
-
-  if (s.announcement) {
+  if(s.announcement){
 
     $('#home').insertAdjacentHTML(
       'afterbegin',
@@ -1562,63 +1711,51 @@ api('/api/settings').then(s => {
         <div class="admin-panel">${esc(s.announcement)}</div>
       </div>`
     );
-
   }
-
 });
-
-// ===== MOT DE PASSE OUBLIÉ =====
 
 $('#authForm').insertAdjacentHTML(
   'beforeend',
   '<button type="button" class="btn ghost" id="forgot">Mot de passe oublié</button>'
 );
 
-$('#forgot').onclick = () => run(
-
+$('#forgot').onclick=()=>run(
   send(
     '/api/forgot',
     'POST',
-    { email: $('#email').value }
-  ).then(() =>
+    {email:$('#email').value}
+  ).then(()=>
     alert('Si ce compte existe, un e-mail a été envoyé.')
   )
-
 );
 
-// ===== RÉINITIALISATION DU MOT DE PASSE =====
-
-const token =
-  location.hash.startsWith('#reset=') &&
+const token=location.hash.startsWith('#reset=')&&
   location.hash.slice(7);
 
-if (token) {
+if(token){
 
-  history.replaceState(null, '', '/');
+  history.replaceState(null,'','/');
 
-  $('#detailContent').innerHTML = `
+  $('#detailContent').innerHTML=`
 
     <h2>Nouveau mot de passe</h2>
 
     <form id="rs">
 
-      <input
-        class="field"
-        type="password"
-        name="password"
-        minlength="10"
-        required
-      >
+      <input class="field"
+             type="password"
+             name="password"
+             minlength="10"
+             required>
 
       <button class="btn">Valider</button>
 
     </form>
-
   `;
 
   $('#detailModal').classList.add('show');
 
-  $('#rs').onsubmit = e => {
+  $('#rs').onsubmit=e=>{
 
     e.preventDefault();
 
@@ -1628,68 +1765,65 @@ if (token) {
         'POST',
         {
           token,
-          password: e.target.password.value
+          password:e.target.password.value
         }
-      ).then(() => {
-
+      ).then(()=>{
         closeDetail();
         openAuth();
-
       })
     );
-
   };
-
 }
 
 // ===== SPLASH SCREEN SPELBOX =====
+// Utilise le splash déjà présent dans index.html : #spelbox-splash.
+// La classe CSS existante .is-hidden déclenche le fondu de sortie.
 
 (() => {
 
-  const splash = document.getElementById('spelbox-splash');
+  const splash=document.getElementById('spelbox-splash');
 
-  if (!splash || splash.dataset.spelboxController === '1') return;
+  if(!splash||splash.dataset.spelboxController==='1')return;
 
-  splash.dataset.spelboxController = '1';
+  splash.dataset.spelboxController='1';
 
-  let finished = false;
+  let finished=false;
 
-  function closeSplash() {
+  function closeSplash(){
 
-    if (finished) return;
+    if(finished)return;
 
-    finished = true;
+    finished=true;
 
     splash.classList.add('is-hidden');
 
-    window.setTimeout(() => {
+    window.setTimeout(()=>{
       splash.remove();
-    }, 700);
-
+    },700);
   }
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // Respecter les préférences de réduction des animations.
+
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
 
     closeSplash();
-    return;
 
+    return;
   }
 
-  const timer = window.setTimeout(closeSplash, 4000);
+  // Fermeture automatique après 4 secondes maximum.
 
-  document.addEventListener(
-    'visibilitychange',
-    () => {
+  const timer=window.setTimeout(closeSplash,4000);
 
-      if (document.hidden) {
+  document.addEventListener('visibilitychange',()=>{
 
-        window.clearTimeout(timer);
-        closeSplash();
+    if(document.hidden){
 
-      }
+      window.clearTimeout(timer);
 
-    },
-    { once: true }
-  );
+      closeSplash();
+    }
+
+  },{once:true});
 
 })();
