@@ -1,9 +1,8 @@
-/* SpelBox V2 — Socle propre, Lecteur Global Unifié (Vidéo/Musique) & Galerie */
+/* SB — Socle propre, Lecteur Global Unifié, Télémétrie, DMCA & PWA */
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
-// Sécurité : échappement HTML + validation stricte des URLs (bloque javascript:)
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[c]));
@@ -17,21 +16,12 @@ const safeUrl = (url) => {
   }
 };
 
-// État global unique
 const state = {
-  page: 1,
-  query: '',
-  kind: '',
-  genre: '',
-  mode: 'login',
-  me: null,
-  items: [],
-  retryCount: 0,
-  retryTimer: null,
-  searchTimer: null,
+  page: 1, query: '', kind: '', genre: '', mode: 'login',
+  me: null, items: [], retryCount: 0, retryTimer: null, searchTimer: null,
+  lastFocus: null,
 };
 
-// Helper API centralisé
 const api = async (path, options = {}) => {
   const res = await fetch(path, {
     credentials: 'same-origin',
@@ -48,6 +38,15 @@ const api = async (path, options = {}) => {
 const send = (path, method, body = {}) => api(path, { method, body: JSON.stringify(body) });
 const run = (p) => p.catch((e) => alert(e.message));
 
+const telemetry = (kind, detail = '') => {
+  const payload = JSON.stringify({ kind, detail: String(detail).slice(0, 280) });
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon('/api/telemetry', new Blob([payload], { type: 'application/json' }));
+  } else {
+    send('/api/telemetry', 'POST', { kind, detail }).catch(() => {});
+  }
+};
+
 // ======================================================
 // LECTEUR GLOBAL UNIFIÉ (VIDÉO HLS/MP4 + MUSIQUE AUDIO)
 // ======================================================
@@ -57,8 +56,10 @@ const Player = {
   hls: null,
   queue: [],
   index: -1,
-  type: null, // 'video' | 'audio'
+  type: null,
   lastSaved: -1,
+  playStartTs: 0,
+  ttffSent: false,
 
   init() {
     this.audio.preload = 'metadata';
@@ -71,6 +72,12 @@ const Player = {
 
     [this.audio, this.video].forEach((el) => {
       el.addEventListener('timeupdate', () => this.onTimeUpdate(el));
+      el.addEventListener('playing', () => {
+        if (!this.ttffSent && this.playStartTs) {
+          this.ttffSent = true;
+          telemetry('ttff', `${this.type}:${Date.now() - this.playStartTs}ms`);
+        }
+      });
       el.addEventListener('play', () => $('#gpToggle').textContent = '⏸');
       el.addEventListener('pause', () => {
         $('#gpToggle').textContent = '▶';
@@ -107,10 +114,12 @@ const Player = {
     this.destroyHls();
     this.audio.pause();
     this.video.pause();
+    this.playStartTs = Date.now();
+    this.ttffSent = false;
 
     $('#globalPlayer').classList.add('active');
     $('#gpTitle').textContent = track.label || track.title || 'Lecture';
-    $('#gpSub').textContent = track.artist || (this.type === 'video' ? 'Vidéo SpelBox' : 'Audio SpelBox');
+    $('#gpSub').textContent = track.artist || (this.type === 'video' ? 'Vidéo SB' : 'Audio SB');
 
     if (this.type === 'video') {
       $('#gpPoster').classList.add('hidden');
@@ -149,6 +158,7 @@ const Player = {
         this.hls.attachMedia(this.video);
         this.hls.on(Hls.Events.ERROR, (_, data) => {
           if (data.fatal) {
+            telemetry('hls_error', `${data.type}:${data.details || ''}`);
             if (data.type === Hls.ErrorTypes.NETWORK_ERROR) this.hls.startLoad();
             else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) this.hls.recoverMediaError();
           }
@@ -164,8 +174,8 @@ const Player = {
   setupMediaSession(track) {
     if (!('mediaSession' in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: track.label || track.title || 'SpelBox',
-      artist: track.artist || 'SpelBox',
+      title: track.label || track.title || 'SB',
+      artist: track.artist || 'SB',
       artwork: track.poster ? [{ src: safeUrl(track.poster), sizes: '512x512', type: 'image/jpeg' }] : [],
     });
     navigator.mediaSession.setActionHandler('play', () => this.toggle());
@@ -174,33 +184,20 @@ const Player = {
     navigator.mediaSession.setActionHandler('nexttrack', () => this.next());
   },
 
-  toggle() {
-    const el = this.activeEl();
-    if (!el) return;
-    el.paused ? el.play().catch(() => {}) : el.pause();
-  },
-
-  prev() {
-    if (this.index > 0) { this.index--; this.playCurrent(); }
-  },
-
-  next() {
-    if (this.index < this.queue.length - 1) { this.index++; this.playCurrent(); }
-  },
-
+  toggle() { const el = this.activeEl(); if (el) el.paused ? el.play().catch(() => {}) : el.pause(); },
+  prev() { if (this.index > 0) { this.index--; this.playCurrent(); } },
+  next() { if (this.index < this.queue.length - 1) { this.index++; this.playCurrent(); } },
   seek(e) {
     const el = this.activeEl();
     if (!el || !el.duration) return;
     const rect = $('#gpProgress').getBoundingClientRect();
     el.currentTime = ((e.clientX - rect.left) / rect.width) * el.duration;
   },
-
   onTimeUpdate(el) {
     if (el !== this.activeEl() || !el.duration) return;
     $('#gpBar').style.width = `${(el.currentTime / el.duration) * 100}%`;
     this.saveProgress(el);
   },
-
   saveProgress(el, ended = false) {
     const track = this.queue[this.index];
     if (!state.me || !track?.id || !Number.isFinite(el.currentTime)) return;
@@ -214,35 +211,26 @@ const Player = {
       send(`/api/progress/${track.id}`, 'PUT', { seconds }).catch(() => {});
     }
   },
-
-  destroyHls() {
-    if (this.hls) { this.hls.destroy(); this.hls = null; }
-  },
-
+  destroyHls() { if (this.hls) { this.hls.destroy(); this.hls = null; } },
   stop() {
-    this.destroyHls();
-    this.audio.pause();
-    this.video.pause();
-    this.video.removeAttribute('src');
-    this.type = null;
-    $('#globalPlayer').classList.remove('active', 'expanded');
-    $('#gpBar').style.width = '0%';
+    this.destroyHls(); this.audio.pause(); this.video.pause(); this.video.removeAttribute('src');
+    this.type = null; $('#globalPlayer').classList.remove('active', 'expanded'); $('#gpBar').style.width = '0%';
   },
 };
 
 // ======================================================
-// RENDU DES CARTES & CATALOGUE
+// RENDU & CATALOGUE
 // ======================================================
 const posterHtml = (url, isSquare = false) => {
   const clean = safeUrl(url);
   return clean
-    ? `<img class="poster ${isSquare ? 'square' : ''}" loading="lazy" src="${esc(clean)}" alt="">`
+    ? `<img class="poster ${isSquare ? 'square' : ''}" loading="lazy" decoding="async" src="${esc(clean)}" alt="">`
     : `<div class="poster ${isSquare ? 'square' : ''}"></div>`;
 };
 
 const cardHtml = (item, i = 0) => {
   const k = String(item.kind || item.type || '').toLowerCase();
-  return `<article class="tile" data-id="${esc(item.id)}">
+  return `<article class="tile" tabindex="0" data-id="${esc(item.id)}">
     ${posterHtml(item.poster, k === 'musique')}
     ${i < 20 ? `<span class="rank">${i + 1}</span>` : ''}
     <div class="tile-info">
@@ -274,8 +262,8 @@ function renderHome(items) {
     html += `<section class="shelf">
       <div class="section-head"><h2>Galeries d’images</h2></div>
       <div class="gallery-grid">${images.slice(0, 8).map((img) => `
-        <div class="gallery-item" data-zoom="${esc(safeUrl(img.poster))}">
-          <img loading="lazy" src="${esc(safeUrl(img.poster))}" alt="${esc(img.title)}">
+        <div class="gallery-item" tabindex="0" data-zoom="${esc(safeUrl(img.poster))}">
+          <img loading="lazy" decoding="async" src="${esc(safeUrl(img.poster))}" alt="${esc(img.title)}">
         </div>`).join('')}
       </div>
     </section>`;
@@ -316,25 +304,38 @@ async function loadCatalog(reset = true) {
 }
 
 // ======================================================
-// FICHES, AUTHENTIFICATION & ADMINISTRATION
+// MODALES (ESCAPE + RETOUR FOCUS), AUTH & ADMIN
 // ======================================================
-function closeModal(id) { $(`#${id}`).classList.remove('show'); }
-function openModal(id) { $(`#${id}`).classList.add('show'); }
+function openModal(id) {
+  state.lastFocus = document.activeElement;
+  const el = $(`#${id}`);
+  el.classList.add('show');
+  el.querySelector('button,input,textarea,select')?.focus();
+}
+function closeModal(id) {
+  $(`#${id}`).classList.remove('show');
+  state.lastFocus?.focus?.();
+  state.lastFocus = null;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    ['lightbox', 'detailModal', 'dmcaModal', 'authModal'].forEach((id) => {
+      if ($(`#${id}`)?.classList.contains('show')) closeModal(id);
+    });
+  }
+});
 
 async function refreshMe() {
   try {
     const r = await api('/api/me');
     state.me = r.user || r;
-  } catch {
-    state.me = null;
-  }
+  } catch { state.me = null; }
   $('#adminBtn')?.remove();
   if (state.me && state.me.role !== 'USER') {
     $('#accountBtn').insertAdjacentHTML('beforebegin', '<button class="btn secondary" id="adminBtn">Admin</button>');
     $('#adminBtn').onclick = () => {
-      $('#home').classList.add('hidden');
-      $('#catalogue').classList.add('hidden');
-      $('#admin').classList.remove('hidden');
+      $('#home').classList.add('hidden'); $('#catalogue').classList.add('hidden'); $('#admin').classList.remove('hidden');
       renderAdmin();
     };
   }
@@ -343,25 +344,42 @@ async function refreshMe() {
 
 async function renderAdmin() {
   if (!state.me || state.me.role === 'USER') return;
-  const f = (n, p) => `<input class="field" name="${n}" placeholder="${p}">`;
+  const [dmca, tel] = await Promise.all([
+    api('/api/admin/takedowns').catch(() => []),
+    api('/api/admin/telemetry').catch(() => ({ counts: [] })),
+  ]);
+  const f = (n, p, req = '') => `<input class="field" name="${n}" placeholder="${p}" ${req}>`;
   $('#adminContent').innerHTML = `
+    <div class="admin-panel">
+      <h3>Télémétrie (7j)</h3>
+      <p class="tiny">${tel.counts.map((c) => `${esc(c.kind)}: ${c.n}`).join(' · ') || 'Aucune donnée'}</p>
+    </div>
     <form class="admin-panel" id="addTitle">
-      <h3>Ajouter un contenu (Vidéo, Musique ou Image)</h3>
-      ${f('title', 'Titre')}
+      <h3>Ajouter un contenu</h3>
+      ${f('title', 'Titre', 'required')}
       <select class="field" name="kind">
-        <option value="film">Film</option><option value="anime">Anime</option>
-        <option value="serie">Série</option><option value="musique">Musique / OST</option>
-        <option value="image">Image / Galerie</option>
+        <option value="film">Film</option><option value="anime">Anime</option><option value="serie">Série</option>
+        <option value="documentaire">Documentaire</option><option value="musique">Musique</option><option value="image">Image</option>
       </select>
       ${f('year', 'Année')}${f('genres', 'Genres')}${f('poster', 'URL Affiche / Image (https://)')}${f('synopsis', 'Description')}
       <button class="btn">Enregistrer</button>
     </form>
     <form class="admin-panel" id="addMedia">
       <h3>Ajouter une source Vidéo / Audio</h3>
-      ${f('anime_id', 'N° du contenu')}${f('label', 'Libellé (ex: VF HD, Piste 1)')}
-      ${f('url', 'URL HLS (.m3u8), MP4 ou MP3 (https://)')}${f('licence', 'Justificatif de droits')}
+      ${f('anime_id', 'N° du contenu', 'required')}${f('label', 'Libellé', 'required')}
+      ${f('url', 'URL HLS / MP4 / MP3 (https://)', 'required')}
+      ${f('licence', 'Justificatif de droits obligatoire', 'required')}
       <button class="btn">Ajouter la source</button>
     </form>
+    <div class="admin-panel">
+      <h3>Demandes DMCA</h3>
+      ${dmca.map((d) => `<div class="rowline">
+        <span class="grow tiny">#${d.id} · ${esc(d.requester_email)} · ${esc(d.status)} · ${esc(d.reason)}</span>
+        ${d.status === 'pending' ? `
+          <button class="btn" data-dmca="${d.id}" data-st="resolved" data-hide="1">Retirer &amp; masquer</button>
+          <button class="btn danger" data-dmca="${d.id}" data-st="rejected">Rejeter</button>` : ''}
+      </div>`).join('') || '<p class="tiny muted">Aucune demande.</p>'}
+    </div>
   `;
   $('#addTitle').onsubmit = (e) => {
     e.preventDefault();
@@ -371,11 +389,13 @@ async function renderAdmin() {
     e.preventDefault();
     run(send('/api/admin/videos', 'POST', Object.fromEntries(new FormData(e.target))).then(() => { alert('Source ajoutée'); e.target.reset(); }));
   };
+  $$('[data-dmca]').forEach((b) => {
+    b.onclick = () => run(send(`/api/admin/takedowns/${b.dataset.dmca}`, 'PATCH', {
+      status: b.dataset.st, hide_anime: !!b.dataset.hide
+    }).then(renderAdmin));
+  });
 }
 
-// ======================================================
-// ÉVÉNEMENTS
-// ======================================================
 document.addEventListener('click', (e) => {
   const closeBtn = e.target.closest('[data-close]');
   if (closeBtn) return closeModal(closeBtn.dataset.close);
@@ -394,16 +414,13 @@ document.addEventListener('click', (e) => {
     const item = await api(`/api/anime/${id}`);
     const videos = state.me ? await api(`/api/videos/${id}`).catch(() => []) : [];
     const isAudio = (item.kind || item.type) === 'musique';
-
     $('#detailContent').innerHTML = `
       <h2>${esc(item.title)}</h2>
       <p class="muted tiny">${esc(item.genres || '')} ${item.year || ''}</p>
       <div style="max-width:190px;margin:12px 0;cursor:zoom-in" data-zoom="${esc(safeUrl(item.poster))}">${posterHtml(item.poster, isAudio)}</div>
       <p style="margin-bottom:14px">${esc(item.synopsis || 'Aucune description.')}</p>
-      <div>
-        ${videos.map((v, i) => `<button class="btn" data-play="${i}">▶ ${esc(v.label)}</button>`).join(' ')
-          || `<p class="muted tiny">${state.me ? 'Aucune source disponible.' : 'Connectez-vous pour lire ce contenu.'}</p>`}
-      </div>
+      <div>${videos.map((v, i) => `<button class="btn" data-play="${i}">▶ ${esc(v.label)}</button>`).join(' ')
+        || `<p class="muted tiny">${state.me ? 'Aucune source disponible.' : 'Connectez-vous pour lire ce contenu.'}</p>`}</div>
     `;
     openModal('detailModal');
     $$('#detailContent [data-play]').forEach((b) => {
@@ -415,6 +432,16 @@ document.addEventListener('click', (e) => {
     });
   })());
 });
+
+$('#openDmca').onclick = (e) => { e.preventDefault(); openModal('dmcaModal'); };
+$('#dmcaForm').onsubmit = (e) => {
+  e.preventDefault();
+  run(send('/api/takedowns', 'POST', Object.fromEntries(new FormData(e.target))).then(() => {
+    alert('Demande enregistrée.');
+    e.target.reset();
+    closeModal('dmcaModal');
+  }));
+};
 
 $('#closeLightbox').onclick = () => closeModal('lightbox');
 $('#lightbox').onclick = (e) => { if (e.target.id === 'lightbox') closeModal('lightbox'); };
@@ -453,13 +480,16 @@ $('#authForm').onsubmit = async (e) => {
   } catch (err) { $('#authError').textContent = err.message; }
 };
 
-// Fermeture du Splash
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
 (() => {
-  const s = $('#spelbox-splash');
+  const s = $('#sb-splash');
   if (!s) return;
-  setTimeout(() => { s.classList.add('is-hidden'); setTimeout(() => s.remove(), 550); }, 1400);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return s.remove();
+  setTimeout(() => { s.classList.add('is-hidden'); setTimeout(() => s.remove(), 550); }, 1200);
 })();
 
-// Lancement
 Player.init();
 refreshMe().then(() => loadCatalog(true));
