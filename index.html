@@ -88,6 +88,18 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;
   </div>
 </div>
 
+<script>
+/* Sécurité : le site ne reste jamais bloqué sur l'écran d'ouverture,
+   même si un autre script rencontre une erreur. */
+window.setTimeout(() => {
+  const splash = document.getElementById('spelbox-splash');
+  if (splash) {
+    splash.classList.add('is-hidden');
+    window.setTimeout(() => splash.remove(), 700);
+  }
+}, 4500);
+</script>
+
 <header class="top">
   <nav class="nav">
     <a href="/" class="logo">Spel<span>Box</span></a>
@@ -147,7 +159,5 @@ $('#authForm').addEventListener('submit',async e=>{e.preventDefault();$('#authEr
 $('#backBtn').addEventListener('click',showHome);
 </script>
 <script src="/app.js"></script>
-
-
 </body>
 </html>
